@@ -7,7 +7,7 @@
 <div class="row grow" style="--i:1;gap:0;align-items:center"><p class="barlab">mode 1</p><div class="bar" style="width:912px;background:#0D659E">NR · 57 ms</div><div class="bar" style="width:67px;background:#2C93CC">A</div><div class="bar" style="width:66px;background:#83CFED;color:#022E57">B</div><div class="bar" style="width:130px;background:#E20073">pool</div></div>
 <div class="row" style="gap:0"><p class="barlab"></p><p class="tl">One cycle, to scale: time runs left to right</p></div>
 </div>
-<p style="font-size:32px;color:#4F6A84">Mode 1: the gNB grants each AGV a slice sized to its buffer report and the remote a pool. Window 25 → 16.4 ms; cycles 12.3 → 13.5 per s.</p>
+<p style="font-size:32px;color:#4F6A84">Mode 1: each AGV reports an SL-BSR; the gNB grants it a slice sized to it (DCI 3_0 fields) and the remote a pool. Window 25 → 16.4 ms; cycles 12.3 → 13.5 per s.</p>
 <div class="footer"><span>AGV Sidelink Testbed</span><span class="pg"></span></div>
-<aside>Bars are to scale: 16 px per ms. Mode-1 slices are measured means including guards (A 3.2 ms, B 3.3 ms, pool 6.8 ms, plus about 3 ms of guards and the announcement). The Sidelink tab animates this.</aside>
+<aside>Bars are to scale: 16 px per ms. Mode-1 slices are measured means including guards (A 3.2 ms, B 3.3 ms, pool 6.8 ms, plus about 3 ms of guards and the announcement). The Sidelink tab animates this. Since 24 Nov the report is the SL-BSR MAC CE of TS 38.321 (6.1.3.33, buffer size index) and the grant carries the DCI 3_0 fields the boards use (TS 38.212); an AGV carrying a remote says so, in place of SidelinkUEInformationNR. Live: grants unchanged, about 1.5 ms per AGV.</aside>
 </section>

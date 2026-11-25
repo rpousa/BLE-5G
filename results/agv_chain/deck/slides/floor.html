@@ -6,7 +6,7 @@
 <div class="stat hl rise" style="--i:1"><p class="big">−118<span class="unit"> dBm</span></p><p class="statlab">inside the shielded cold store: the NR link is lost</p></div>
 <div class="stat rise" style="--i:2"><p class="big">−100<span class="unit"> dBm</span></p><p class="statlab">below it, an AGV stops using its own UE and goes over the sidelink</p></div>
 </div>
-<p class="lead">The AGVs drive a loop as a platoon. The one inside the store reaches the network through an AGV still outside.</p>
+<p class="lead">The AGVs drive a loop as a platoon. The one inside the store reaches the network through an AGV still outside; back out, its UE re-establishes the RRC connection.</p>
 <div class="footer"><span>AGV Sidelink Testbed</span><span class="pg"></span></div>
-<aside>The boards sit on one desk, so the controller applies a path-loss model by position (n = 3.5, up to 32 dB more past the store's door) and stops and starts each AGV's UE as a lost and regained connection would.</aside>
+<aside>The boards sit on one desk, so the controller applies a path-loss model by position (n = 3.5, up to 32 dB more past the store's door) and cuts each AGV's downlink where the model loses the link. Since 24 Nov its nrUE keeps running: N310 out-of-sync frames and T310 (1 s) give a radio link failure, and back in coverage it re-establishes RRC within T311 (10 s). Measured live: session back 0.0–0.9 s after coverage, against 1.4–5 s for a new attach; an outage shorter than N310 + T310 recovers without a failure. The recorded runs still stopped and restarted the UE.</aside>
 </section>

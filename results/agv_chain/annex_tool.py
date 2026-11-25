@@ -25,8 +25,8 @@ body.onepage .axhead { display: block; }
 MOVES = [
     ('<div class="sub">', "Three AGVs and one gNB. An AGV the gNB cannot reach sends through another AGV over the sidelink: a 3GPP layer-3 relay, on gNB-scheduled sidelink.", "Overview"),
     ("Moving dots mark links", "Moving dots: links carrying data now.", "Architecture: legend"),
-    ("As a layer-3 UE-to-network relay", "Layer-3 relay (TS 23.304): discovery, a PC5 link, an IP address from the relay, then routing and NAT into its PDU session.", "Packet sequence: the layer-3 relay"),
-    ("Mode 1 as in TS", "Mode 1 (TS 38.321): the gNB gives each AGV a slice of the window from its buffer report, and a pool to an AGV out of coverage.", "Slot scheme: sidelink mode 1"),
+    ("As a layer-3 UE-to-network relay", "Layer-3 relay (TS 23.304): discovery, a secured PC5 link with PC5-RRC, an IP address from the relay, then routing and NAT into its PDU session.", "Packet sequence: the layer-3 relay"),
+    ("Mode 1 as in TS", "Mode 1 (TS 38.321): the gNB gives each AGV a slice of the window from its SL-BSR, and a pool to an AGV out of coverage.", "Slot scheme: sidelink mode 1"),
     ("<b>Fixed window</b>", "Fixed window: after slot 9 of each frame the gNB stays off the air for 25 ms of sidelink.", "Slot scheme: the fixed window"),
     ("These runs relayed at the application", "Application-level relay runs, each above the relay chain at the same load. Red: 5 % lost or more.", "Board runs: reading the table"),
     ('<ul class="plan"', "Two gateways carried L2 with at most 3.4 % lost; the relay chain lost up to 57 %.", "Board runs: findings"),

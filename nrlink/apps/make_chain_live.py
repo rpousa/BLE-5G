@@ -21,7 +21,7 @@ LEDTXT = {"chain": '<b style="color:var(--rpivot)">blue pivot</b>, <b style="col
           "dual": '<b style="color:var(--rremote)">red the remote</b>, <b style="color:var(--rpivot)">blue the gateway the remote '
                   'sends through now</b> (NR and sidelink), <b style="color:var(--rrelay)">green the other gateway</b> (NR to the gNB '
                   'only); the remote stays on one gateway at least 5 s',
-          "cover": '<b style="color:var(--rremote)">red: out of coverage (or re-attaching), sending over the sidelink</b>, '
+          "cover": '<b style="color:var(--rremote)">red: out of coverage (or re-attaching, re-establishing), sending over the sidelink</b>, '
                    '<b style="color:var(--rpivot)">blue: in coverage and carrying another AGV&#x27;s traffic</b>, '
                    '<b style="color:var(--rrelay)">green: in coverage, its own UE only</b>; a board blinks while its UE attaches'}[MODE]
 
@@ -115,8 +115,9 @@ function lvEv(e) {
     case "hop": LV.hops.push([t, e.a, e.b, e.f]); break;
     case "serve": if (e.r !== undefined) { LV.serv.push([t, e.r, e.g === null ? -1 : e.g]); break; } LV.serve.push([t, e.g === null ? -1 : e.g]); lvLog(e.t, e.g === null ? "no gateway serves the remote (it sends up its own UE)" : `AGV ${AGV[e.g].n} serves the remote: LED blue`); break;
     case "msg": { const r = [t, e.agv, e.f, DUALP ? lvLedRole(e.agv, e.role, t) : e.role, e.d, e.via == null ? -1 : e.via], k = lo(LV.msgs, t); LV.msgs.splice(k, 0, r); break; }
-    case "cov": if (e.on) { if (DUALP || LV.chain[0] === e.agv) LV.att.push([t, e.agv, null]); lvLog(e.t, `AGV ${AGV[e.agv].n} in coverage: nrUE${e.ue} attaching`); } else lvLog(e.t, `AGV ${AGV[e.agv].n} out of coverage: nrUE${e.ue} stopped`); break;
-    case "attach": if (e.ok) { const a = LV.att.findLast(x => x[1] === e.agv && x[2] === null); if (a) a[2] = t; lvLog(e.t, `nrUE${e.ue} attached (AGV ${AGV[e.agv].n}), session ${e.ip || ""}`); } else lvLog(e.t, `nrUE${e.ue} did not attach: ${e.why || ""}`); break;
+    case "cov": if (e.on) { if (DUALP || LV.chain[0] === e.agv) LV.att.push([t, e.agv, null]); lvLog(e.t, `AGV ${AGV[e.agv].n} in coverage: nrUE${e.ue} ${e.how === "rrc" ? "re-establishing RRC" : "attaching"}`); } else lvLog(e.t, `AGV ${AGV[e.agv].n} out of coverage: nrUE${e.ue} ${e.how === "rrc" ? "without signal (RLF after N310 + T310)" : "stopped"}`); break;
+    case "attach": if (e.ok) { const a = LV.att.findLast(x => x[1] === e.agv && x[2] === null); if (a) a[2] = t; lvLog(e.t, e.how === "re-established" ? `nrUE${e.ue} RRC re-established (AGV ${AGV[e.agv].n}), ${(e.up || 0).toFixed(2)} s after coverage` : `nrUE${e.ue} attached (AGV ${AGV[e.agv].n}), session ${e.ip || ""}`); } else lvLog(e.t, `nrUE${e.ue} did not attach: ${e.why || ""}`); break;
+    case "uedead": lvLog(e.t, `nrUE${e.ue} silent (AGV ${AGV[e.agv].n}): restarted`); break;
     case "egress": lvLog(e.t, `fleet traffic leaves through ${e.agv === null ? "no UE" : "AGV " + AGV[e.agv].n + "'s nrUE" + (e.agv + 1)}`); break;
     case "pc5conn": lvLog(e.t, e.on ? `L3 relay: AGV ${AGV[e.agv].n} has a direct link to AGV ${AGV[e.relay].n}, DHCPv4 address ${e.ip} (${e.ms} ms from the request)` : `L3 relay: AGV ${AGV[e.agv].n} released its link to AGV ${AGV[e.relay].n}`); break;
     case "rur": lvLog(e.t, `AGV ${AGV[e.relay].n} reports remote UE AGV ${AGV[e.remote].n} to the network (${e.ev}${e.ip ? ", " + e.ip : ""})`); break;
@@ -216,8 +217,8 @@ function renderLeds() {
   const B = (LV.start && LV.start.boards) || [];
   $("lleds").innerHTML = [0, 1, 2].map(i => {
     const L = LV.leds[i], c = L ? L.c : "off", role = DUALP ? ({ blue: 0, green: 1, red: 2 }[c] ?? (LV.chain.indexOf(i) === 2 ? 2 : 1)) : LV.rep ? LV.rep.chain.indexOf(i) : LV.chain.indexOf(i);
-    const what = !L ? "not set yet" : L.blink ? `blinking: its UE is attaching (${LNAME[role]})` : isCov()
-      ? (c === "blue" ? "in coverage, its own UE, also relaying another AGV" : c === "green" ? "in coverage, its own UE only" : c === "red" ? "over the sidelink: out of coverage or re-attaching" : "")
+    const what = !L ? "not set yet" : L.blink ? `blinking: its UE is attaching or re-establishing (${LNAME[role]})` : isCov()
+      ? (c === "blue" ? "in coverage, its own UE, also relaying another AGV" : c === "green" ? "in coverage, its own UE only" : c === "red" ? "over the sidelink: out of coverage, re-attaching or re-establishing" : "")
       : DUALP
       ? (c === "blue" ? "gateway serving the remote: NR and sidelink" : c === "green" ? "gateway, NR only: its own traffic" : c === "red" ? "remote: one sidelink hop to the blue gateway" : "")
       : (c === "blue" ? "pivot: Uu to the gNB" : c === "green" ? "relay: one sidelink hop" : c === "red" ? "remote: two sidelink hops" : "");

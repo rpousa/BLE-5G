@@ -8,5 +8,5 @@
 <div class="stat rise" style="--i:2"><p class="big">255<span class="unit"> B</span></p><p class="statlab">largest air packet: a LiDAR scan crosses as 4</p></div>
 </div>
 <div class="footer"><span>AGV Sidelink Testbed</span><span class="pg"></span></div>
-<aside>The PNF's slot handler and the nrUE have a hook (nrlink) that sends the FAPI contents over the boards. Uplink: the gNB board polls every UE board in every UL slot. The PNF's time server sets the slot clock, so all NR timers follow it. Tuning: poll only attached UEs, skip empty slots, UL grants every frame, min_rxtxtime 4: LiDAR one-way p50 643 → 144 ms. The nFAPI tab animates this.</aside>
+<aside>The PNF's slot handler and the nrUE have a hook (nrlink) that sends the FAPI contents over the boards. Uplink: the gNB board polls every UE board in every UL slot. The PNF's time server sets the slot clock, so all NR timers follow it. Since 24 Nov the nrUE hook also ticks the RRC timers every frame and keeps the slot clock running when the downlink stops, so N310, T310 and T311 work as on a real UE. Tuning: poll only attached UEs, skip empty slots, UL grants every frame, min_rxtxtime 4: LiDAR one-way p50 643 → 144 ms. The nFAPI tab animates this.</aside>
 </section>
