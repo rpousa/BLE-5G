@@ -3,6 +3,7 @@ import glob
 import json
 import socket
 import os
+import bisect
 import struct
 import threading
 import time
@@ -168,10 +169,25 @@ class Board:
 # Every radio packet: kind, ue_id, sfn (le16), slot, frag, nfrag, then a chunk of a slot message.
 AIR_DL, AIR_POLL, AIR_UL = 0x01, 0x02, 0x03
 AIR_SLWIN, AIR_CH, AIR_BEACON = 0x08, 0x09, 0x0A   # AGV relay chain: sidelink window (gNB), chain data, beacon
-# AIR_SLWIN body: <width ms:u16>, and with mode 1 <n>{<id><offset:u16><length:u16>}*n, 100 us units (SL_GRANT)
+# AIR_SLWIN body: <width ms:u16>, and with mode 1 <n>{<id><offset:u16><length:u16>}*n, 100 us units (SL_GRANT): of DCI
+# format 3_0 (TS 38.212 7.3.1.4.1) the board gets the addressee, time gap and time resource; it sends unacknowledged (no PSFCH)
 SL_GRANT = struct.Struct("<BHH")
-IT_SLBSR = 0x14     # in a UE's UL_SLOT (mode 1): sidelink buffer status <bytes:u32><packets:u16><flags:u8>, bit 0 = a
-                    # PC5 peer is out of coverage (wants the pool); gnb_bridge takes it out before the PNF
+# Mode 1 items in a UE's UL_SLOT, taken out by gnb_bridge before the PNF:
+IT_SLBSR = 0x14     # SL-BSR MAC CE (TS 38.321 6.1.3.33): per destination <Destination Index:5|LCG ID:3><Buffer Size index:8>
+IT_SLUEI = 0x15     # stand-in for SidelinkUEInformationNR: <flags>, bit 0 = it relays for a UE out of coverage (keep a pool)
+BS_LEVELS = [0, 10]  # 8-bit Buffer Size levels (B), index = the smallest level >= the buffer: a geometric approximation
+while len(BS_LEVELS) < 255:   # of TS 38.321 Table 6.1.3.1-2 (+8 % a step), not its values
+    BS_LEVELS.append(max(BS_LEVELS[-1] + 1, int(BS_LEVELS[-1] * 1.08)))
+
+
+def sl_bsr_ce(entries):
+    """[(destination index, LCG, bytes)] -> SL-BSR MAC CE."""
+    return b"".join(bytes([d << 3 | g, min(254, bisect.bisect_left(BS_LEVELS, n))]) for d, g, n in entries)
+
+
+def sl_bsr_parse(ce):
+    """SL-BSR MAC CE -> [(destination index, LCG, bytes, the level's upper bound)]."""
+    return [(ce[i] >> 3, ce[i] & 7, BS_LEVELS[ce[i + 1]]) for i in range(0, len(ce) - 1, 2)]
 AIR_HDR = struct.Struct("<BBHBBB")
 AIR_CHUNK = 255 - AIR_HDR.size
 

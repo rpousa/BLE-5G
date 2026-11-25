@@ -39,6 +39,8 @@
 #     --sl-window MS            (chain, dual) the gNB's sidelink window per frame, default 25
 #     --pc5 oai|ctl             (chain) hops over OAI's sidelink (default) or the controller's own packets
 #     --relay l3|app            (cover) layer-3 UE-to-network relay: IP forwarding + NAT in the relay AGV (default), or app-level passing on
+#     --disc-model A|B          (cover, relay l3) relay discovery: A = relays announce, B = remotes solicit, relays respond
+#     --coverage rrc|restart    (dual, cover) losing coverage: rrc = the UE runs on (RLF, RRC re-establishment), restart = stop it
 #     --sl-sched mode1|mode2    (chain, dual, cover) who schedules the sidelink air: mode1 = the gNB, from the UEs' SL-BSRs
 #                               (grants in a window sized to them, up to --sl-window; nrlink v7 boards), mode2 = a fixed window
 #                               the boards share (default)
@@ -136,9 +138,10 @@ chain_bridge() {   # chain_bridge [window ms] [mode1|mode2]: gnb_bridge polling 
   local w=${1:-25} m1= p a
   [ "${2:-}" = mode1 ] && m1=" --sl-mode1"
   p=$(cat "$PID/gnb_bridge.pid" 2>/dev/null); a=$(ps -o args= -p "$p" 2>/dev/null)
-  [ -n "$a" ] || die "gnb_bridge is not running: start the stack first (nrlink.sh up --role core)"
-  if [[ "$a" == *"--ues 1,2,3"*"--sl-window $w$m1" ]]; then ok "gnb_bridge already has --ues 1,2,3 --sl-window $w$m1"; return 0; fi
-  kill "$p"; for _ in $(seq 25); do kill -0 "$p" 2>/dev/null || break; sleep 0.2; done; kill -9 "$p" 2>/dev/null
+  if [ -n "$a" ]; then   # running: keep it if its options fit, else restart it with them
+    if [[ "$a" == *"--ues 1,2,3"*"--sl-window $w$m1" ]]; then ok "gnb_bridge already has --ues 1,2,3 --sl-window $w$m1"; return 0; fi
+    kill "$p"; for _ in $(seq 25); do kill -0 "$p" 2>/dev/null || break; sleep 0.2; done; kill -9 "$p" 2>/dev/null
+  fi
   cp "$LOG/gnb_bridge.log" "$LOG/gnb_bridge.log.prev" 2>/dev/null
   start_proc gnb_bridge "$PY" -u gnb_bridge.py --ues 1,2,3 --skip-empty --sl-window "$w"$m1
   wait_for 20 "gnb_bridge restarted with --ues 1,2,3 --sl-window $w$m1" grep -q "listening on udp" "$LOG/gnb_bridge.log"
@@ -190,7 +193,7 @@ live_start() {
         done
         mkdir -p "$LOG/agvc"
         start_proc live_agent "$PY" -u apps/agv_chain.py ue --uu per-agv --in-coverage 2 --pc5 "$p5" --core "$CORE_PC" \
-          --boards "$CHAIN_BOARDS" --level "$lv" --guard-ms 0.2 --window-ms "$w" --topology "$SCN" --pick "$([ "$SCN" = cover ] && echo near || echo sticky)" $([ "$SCN" = cover ] && echo --platoon 8 --hold one) $l3 $([ "$(live_opt --sl-sched)" = mode1 ] && echo --sl-mode1) \
+          --boards "$CHAIN_BOARDS" --level "$lv" --guard-ms 0.2 --window-ms "$w" --topology "$SCN" --pick "$([ "$SCN" = cover ] && echo near || echo sticky)" $([ "$SCN" = cover ] && echo --platoon 8 --hold one) $l3 $([ "$(live_opt --sl-sched)" = mode1 ] && echo --sl-mode1) --disc-model "$(v=$(live_opt --disc-model); echo "${v:-A}")" --coverage "$(v=$(live_opt --coverage); echo "${v:-restart}")" \
           --log "$LOG/agvc/live.jsonl" --log-max-mb 200 --live "$CORE_PC:5301"
       elif [ "$SCN" = agv ]; then
         start_proc live_agent python3 -u apps/agv.py ue --core "$CORE_PC" --level "$lv"
@@ -651,6 +654,8 @@ while [ $# -gt 0 ]; do
     --pc5) case "${2:-}" in oai | ctl) LIVE_OPTS="$LIVE_OPTS --pc5 $2" ;; *) die "--pc5 takes oai or ctl" ;; esac; shift ;;
     --relay) case "${2:-}" in l3 | app) LIVE_OPTS="$LIVE_OPTS --relay $2" ;; *) die "--relay takes l3 or app" ;; esac; shift ;;
     --sl-sched) case "${2:-}" in mode1 | mode2) LIVE_OPTS="$LIVE_OPTS --sl-sched $2" ;; *) die "--sl-sched takes mode1 or mode2" ;; esac; shift ;;
+    --disc-model) case "${2:-}" in A | B) LIVE_OPTS="$LIVE_OPTS --disc-model $2" ;; *) die "--disc-model takes A or B" ;; esac; shift ;;
+    --coverage) case "${2:-}" in rrc | restart) LIVE_OPTS="$LIVE_OPTS --coverage $2" ;; *) die "--coverage takes rrc or restart" ;; esac; shift ;;
     --level) case "${2:-}" in L1 | L2 | L3) LIVE_OPTS="$LIVE_OPTS --level $2" ;; *) die "--level takes L1, L2 or L3" ;; esac; shift ;;
     --mode) case "${2:-}" in both | nr | ble) LIVE_OPTS="$LIVE_OPTS --mode $2" ;; *) die "--mode takes both, nr or ble" ;; esac; shift ;;
     --tx-dbm) case "${2:-}" in 0 | -10 | -20 | -30) LIVE_OPTS="$LIVE_OPTS --tx-dbm $2" ;; *) die "--tx-dbm takes 0, -10, -20 or -30" ;; esac; shift ;;

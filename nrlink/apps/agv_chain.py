@@ -63,6 +63,7 @@ CPS = [VS[v] for v in CPV]
 V_MAX, ACC, DEC, GAP_M = 1.2, 0.6, 1.0, 3.0
 LEVELS = {"L1": (1, 5), "L2": (2, 10), "L3": (4, 20)}     # LiDAR Hz, detections Hz
 NAMES = "ABC"
+WAITING = ("starting", "reest")                          # a UE's phases while it has no session yet
 ROLES = ("pivot", "relay", "remote")
 LED_OF_ROLE = (3, 2, 1)                                  # board LED: blue, green, red
 LED_NAMES = {0: "off", 1: "red", 2: "green", 3: "blue"}
@@ -433,7 +434,7 @@ class Controller:
     def deliver_up(self, node, app, agv, flow, seq):
         """The pivot has an uplink message: into the PDU session."""
         try:
-            self.us.sendto(app, os.path.join(self.args.w, "fwd.sock"))
+            self.us.sendto(app, socket.MSG_DONTWAIT, os.path.join(self.args.w, "fwd.sock"))
             self.st["uu_up"] += 1
             self.log("uu", agv=agv, f=flow, s=seq, via=node)
         except OSError as e:
@@ -454,7 +455,7 @@ class Controller:
         return self.N.SL_MODE1
 
     def sl_ooc_peer(self, i):
-        """Does AGV i carry an out-of-coverage AGV over the sidelink (SL-BSR flag: the gNB keeps the pool open)?"""
+        """Does AGV i carry an out-of-coverage AGV over the sidelink (IT_SLUEI: the gNB keeps the pool open)?"""
         return i in getattr(self, "serv", {}).values()
 
     def sl_modes(self):
@@ -486,14 +487,12 @@ class Controller:
             m["full"] += dropped
 
     def sl_bsr(self, i):
-        """AGV i's sidelink buffer status: bytes and packets staged on its board or waiting to be."""
-        m = self.m1[i]
+        """AGV i's SL-BSR MAC CE: one destination (its board sends both PC5 links' packets in one transmission), LCG 0.
+        The buffer counts each packet's radio overhead too (750 us, 75 B at 1 Mbit/s), so the grant covers its airtime."""
+        m, q = self.m1[i], getattr(self, "m1q", [[]] * 3)[i]
         with self.m1lock:
             nb, npk = sum(m["staged"]), len(m["staged"])
-        q = self.m1q[i] if hasattr(self, "m1q") else []
-        nb += sum(len(x[1]) for x in q)
-        npk += len(q)
-        return struct.pack("<IHB", nb, min(npk, 65535), 1 if self.sl_ooc_peer(i) else 0)
+        return self.N.sl_bsr_ce([(0, 0, nb + sum(len(x[1]) for x in q) + 75 * (npk + len(q)))])
 
     def stage_loop(self):
         """Mode 1: stage every sidelink packet on its board, which sends it in its next grant (or the pool). The
@@ -845,7 +844,7 @@ class PerAgvUu(Controller):
     def set_leds(self):
         for i, b in enumerate(self.boards):
             r = self.role(i)
-            if self.ues[i]["phase"] == "starting":
+            if self.ues[i]["phase"] in WAITING:
                 continue                               # blinking in its role's colour: tick()
             with self.txlock[i]:
                 self.led(i, self.led_colour(i))
@@ -879,7 +878,7 @@ class PerAgvUu(Controller):
                 for i, u in enumerate(self.ues):  # keep a standby UE's uplink in use: the gNB raises its MCS
                     if u["phase"] == "up" and i != self.egress:
                         try:
-                            self.us.sendto(b"KA" + bytes([i]) + bytes(57), os.path.join(self.args.w, f"fwd{i + 1}.sock"))
+                            self.us.sendto(b"KA" + bytes([i]) + bytes(57), socket.MSG_DONTWAIT, os.path.join(self.args.w, f"fwd{i + 1}.sock"))
                         except OSError:
                             pass
         else:
@@ -887,13 +886,20 @@ class PerAgvUu(Controller):
         if now - self.blink_t >= 0.5:
             self.blink_t = now
             for i, u in enumerate(self.ues):
-                if u["phase"] == "starting":
+                if u["phase"] in ("up", "rlf") and now - u.get("t_msg", now) > 3:
+                    self.log("uedead", agv=i, ue=i + 1, was=u["phase"])
+                    print(f"{time.strftime('%T')} AGV {NAMES[i]}: nrUE{i + 1} silent ({u['phase']}): restarting it", flush=True)
+                    self.uncover(i, hard=True)
+                    if self.role(i) == 0:
+                        self.cover(i)
+                if u["phase"] in WAITING:
                     with self.txlock[i]:
                         self.led(i, self.led_colour(i), blink=True)
                     if now - u["t"]["cov"] > self.args.attach_timeout:
-                        self.log("attach", agv=i, ue=i + 1, ok=False, why="timeout", **self.rel(u))
-                        print(f"{time.strftime('%T')} AGV {NAMES[i]}: nrUE{i + 1} did not attach in {self.args.attach_timeout:.0f} s: restarting it", flush=True)
-                        self.uncover(i)
+                        self.log("attach", agv=i, ue=i + 1, ok=False, why="timeout", was=u["phase"], **self.rel(u))
+                        print(f"{time.strftime('%T')} AGV {NAMES[i]}: nrUE{i + 1} no session in {self.args.attach_timeout:.0f} s "
+                              f"({u['phase']}): restarting it", flush=True)
+                        self.uncover(i, hard=True)
                         if self.role(i) == 0:
                             self.cover(i)
 
@@ -910,6 +916,7 @@ class PerAgvUu(Controller):
             if len(msg) < N.MSG_HDR.size or msg[0] != N.NRLINK_MAGIC:
                 continue
             _m, t, sfn, slot, _f, rnti, _n = N.MSG_HDR.unpack_from(msg)
+            u["t_msg"] = time.time()                  # its hello comes each second, in coverage or not
             if u["addr"] != addr:
                 u["t"].setdefault("first_msg", time.time())
             u["addr"] = addr
@@ -917,6 +924,8 @@ class PerAgvUu(Controller):
                 u["t"].setdefault("rnti", time.time())
             if rnti:
                 u["rnti"] = rnti
+            if _f & 1 and u["phase"] == "reest":          # MAC connected again: RRC re-established
+                self.session_up(i, "re-established")
             if t == N.NRLINK_UL_SLOT:
                 with u["cv"]:
                     u["ul"][(sfn, slot)] = msg
@@ -949,11 +958,12 @@ class PerAgvUu(Controller):
             if ans is None or N.MSG_HDR.unpack_from(ans)[6] == 0:
                 ans = N.MSG_HDR.pack(N.NRLINK_MAGIC, N.NRLINK_UL_SLOT, s1, s2, 0, u["rnti"] if u["cov"] else 0, 0)
             if self.args.sl_mode1 and u["cov"] and u["rnti"]:
-                # the SL-BSR (MAC CE) rides along with the UE's uplink; gnb_bridge takes it out before the PNF
+                # the SL-BSR MAC CE and the sidelink UE information ride along with the UE's uplink (gnb_bridge takes them out)
                 h = list(N.MSG_HDR.unpack_from(ans))
-                h[6] += 1
-                bsr = self.sl_bsr(i)
-                ans = N.MSG_HDR.pack(*h) + ans[N.MSG_HDR.size:] + N.ITEM_HDR.pack(N.IT_SLBSR, len(bsr)) + bsr
+                h[6] += 2
+                ue_info = bytes([1 if self.sl_ooc_peer(i) else 0])
+                ans = N.MSG_HDR.pack(*h) + ans[N.MSG_HDR.size:] + b"".join(
+                    N.ITEM_HDR.pack(t, len(b)) + b for t, b in ((N.IT_SLBSR, self.sl_bsr(i)), (N.IT_SLUEI, ue_info)))
             with self.txlock[i]:
                 for p in N.fragments(N.AIR_UL, i + 1, s1, s2, ans):
                     self.boards[i].tx(p)
@@ -969,6 +979,11 @@ class PerAgvUu(Controller):
 
     def cover(self, i):
         u = self.ues[i]
+        if u["phase"] == "rlf":                        # --coverage rrc: its UE kept running and re-establishes
+            u.update(cov=True, phase="reest", t={"cov": time.time()})
+            self.log("cov", agv=i, ue=i + 1, on=1, how="rrc")
+            print(f"{time.strftime('%T')} AGV {NAMES[i]}: in coverage, nrUE{i + 1} re-establishing", flush=True)
+            return
         u["gen"] += 1
         gen = u["gen"]
         u.update(cov=True, phase="starting", addr=None, rnti=0, ul={}, t={"cov": time.time()})
@@ -992,10 +1007,17 @@ class PerAgvUu(Controller):
         """docker run options, image and extra fwd arguments of AGV i's UE-side sidecar (L3Relay: NAT and routes)."""
         return [], "nrlink-run:local", []
 
-    def uncover(self, i):
+    def uncover(self, i, hard=False):
+        """Out of coverage. --coverage rrc: its UE keeps running without DL (radio link failure, T310, T311, then
+        re-establishment); otherwise, or hard (no session in time), the UE is stopped and attaches anew later."""
         u = self.ues[i]
-        u["gen"] += 1
         was = u["phase"]
+        if self.args.coverage == "rrc" and not hard and was in ("up", "reest", "rlf"):
+            u.update(cov=False, phase="rlf")
+            self.log("cov", agv=i, ue=i + 1, on=0, was=was, how="rrc")
+            print(f"{time.strftime('%T')} AGV {NAMES[i]}: out of coverage, nrUE{i + 1} without signal", flush=True)
+            return
+        u["gen"] += 1
         u.update(cov=False, phase="off", addr=None, rnti=0)
         self.log("cov", agv=i, ue=i + 1, on=0, was=was)
         print(f"{time.strftime('%T')} AGV {NAMES[i]}: out of coverage, stopping nrUE{i + 1}", flush=True)
@@ -1006,18 +1028,18 @@ class PerAgvUu(Controller):
         threading.Thread(target=go, daemon=True).start()
 
     def on_ctl(self, p):
-        if p[:3] == b"RDY" and len(p) >= 4:
-            i = p[3] - 1
-            u = self.ues[i]
-            if u["phase"] == "starting":
-                u["phase"] = "up"
-                u["t"]["up"] = time.time()
-                ip = p[4:].decode(errors="replace")
-                self.log("attach", agv=i, ue=i + 1, ok=True, ip=ip, **self.rel(u))
-                r = self.rel(u)
-                print(f"{time.strftime('%T')} AGV {NAMES[i]}: nrUE{i + 1} attached, {ip}, session up {r.get('up', 0):.2f} s after coverage "
-                      f"(container {r.get('started', 0):.2f}, first slot {r.get('first_msg', 0):.2f}, RNTI {r.get('rnti', 0):.2f})", flush=True)
-                self.set_leds()
+        if p[:3] == b"RDY" and len(p) >= 4 and self.ues[p[3] - 1]["phase"] == "starting":
+            self.session_up(p[3] - 1, "attached", p[4:].decode(errors="replace"))
+
+    def session_up(self, i, how, ip=""):
+        u = self.ues[i]
+        u["phase"] = "up"
+        u["t"]["up"] = time.time()
+        r = self.rel(u)
+        self.log("attach", agv=i, ue=i + 1, ok=True, ip=ip, how=how, **r)
+        print(f"{time.strftime('%T')} AGV {NAMES[i]}: nrUE{i + 1} {how}{', ' + ip if ip else ''}, session up {r.get('up', 0):.2f} s "
+              f"after coverage (" + ", ".join(f"{k} {v:.2f}" for k, v in r.items() if k != "up") + ")", flush=True)
+        self.set_leds()
 
     def can_change_pivot(self, now):
         return self.args.in_coverage > 1 or all(u["phase"] != "starting" for u in self.ues)
@@ -1045,7 +1067,7 @@ class PerAgvUu(Controller):
             self.log("drop", agv=agv, f=flow, s=seq, at=node, why="no session")
             return
         try:
-            self.us.sendto(app, os.path.join(self.args.w, f"fwd{node + 1}.sock"))
+            self.us.sendto(app, socket.MSG_DONTWAIT, os.path.join(self.args.w, f"fwd{node + 1}.sock"))
             self.st["uu_up"] += 1
             self.log("uu", agv=agv, f=flow, s=seq, via=node)
         except OSError as e:
@@ -1149,7 +1171,7 @@ class Pc5Oai(PerAgvUu):
             self.log("drop", agv=meta["agv"], f=meta["f"], s=meta["s"], at=node, why="PC5 not up")
             return
         try:
-            self.us.sendto(data, os.path.join(self.args.w, f"sl{L['l']}{'mp'[side]}.sock"))
+            self.us.sendto(data, socket.MSG_DONTWAIT, os.path.join(self.args.w, f"sl{L['l']}{'mp'[side]}.sock"))
             self.log("pc5tx", agv=meta["agv"], f=meta["f"], s=meta["s"], a=node, b=nxt, l=L["l"])
         except OSError as e:
             self.log("drop", agv=meta["agv"], f=meta["f"], s=meta["s"], at=node, why=f"slfwd: {e}")
@@ -1604,12 +1626,14 @@ class CoverGw(DualGw):
 
 # ------------------------------------------------------------------------------------------------ layer-3 UE-to-network relay
 L3_IMAGE = "agvc-relay:local"         # nrlink-run + iptables/conntrack (deploy/agvc-relay)
-DISC_PORT, PC5S_PORT = 6602, 6603     # PC5 discovery and PC5 signalling (PC5-S) between the AGVs' sidelink UEs, over the sidelink
-                                      # IP: OAI's sidelink carries IP only (no PC5 signalling bearer, no discovery channel)
+# Discovery, PC5-S and PC5-RRC between the AGVs' sidelink UEs ride UDP over the sidelink IP (OAI's sidelink carries IP only):
+# controller tag -> port, and the tag the receiving slfwd hands back
+SIG_PORTS = {b"DSC": (6602, b"SLA"), b"PCS": (6603, b"SLS"), b"PRC": (6604, b"SLP")}
 DHCP_SRV, DHCP_CLI = 67, 68
 RSC = 0x0A6C01                        # relay service code: "AGV fleet edge"
 RELAY_DEV = "oaitun_rly"              # the relay's PDU session for its remote UEs (DNN relay, TS 23.304 5.4.4)
 RELAY_POOLS = "10.40.0.0/16"          # the addresses relays hand out by DHCPv4, a /28 per PC5 link and side
+KEEP_GAP_S = 3.0                      # s: a remote re-attaching keeps its relay through this long a gap in its announcements
 SL_MARGIN_DB = 2.0                    # dB: a remote stops while its relay's SD-RSRP is still this much above sl-RSRP-Thresh
 L3Q_S, PC5S_RETRY_S, DHCP_RETRY_S, LINK_GIVEUP_S = 3.0, 0.3, 1.5, 5.0
 
@@ -1628,27 +1652,28 @@ SL_RELAY_CFG = {
 }
 MEAS_CAL_N = 40                       # beacons per board pair averaged into its calibration (the boards' mean coupling on the desk)
 
-# ---- TS 24.554 messages. The message sets, their IEs and the order of the exchange follow 24.554 (5G ProSe): a Model A
-# UE-to-network relay discovery announcement; PC5-S direct link establishment (request, security mode command/complete with
-# null algorithms, accept carrying "IP address configuration: DHCPv4 server", reject) and release (request, accept).
-# Simplified: the PC5-S IEs are tag-length-value with tags of our own (the spec's mandatory IEs are positional), and the code
-# points are as read from 24.554 / 24.587; check them against the spec before reusing this as a reference.
-PCD_ANN = 0x51                        # PC5 discovery message type: discovery type 01, content type 0100 (UE-to-network relay
-                                      # discovery announcement), discovery model 01 (Model A)
-PCD = struct.Struct(">B3s6s4sB")      # message type, relay service code, announcer info (User Info ID), MIC, UTC-based counter LSB
-DLER, DLEA, DLEJ, DLRR, DLRA, DLSMC, DLSMCC = 0x01, 0x02, 0x03, 0x07, 0x08, 0x0D, 0x0E
-PC5S_NAME = {DLER: "DIRECT LINK ESTABLISHMENT REQUEST", DLEA: "DIRECT LINK ESTABLISHMENT ACCEPT",
-             DLEJ: "DIRECT LINK ESTABLISHMENT REJECT", DLRR: "DIRECT LINK RELEASE REQUEST", DLRA: "DIRECT LINK RELEASE ACCEPT",
-             DLSMC: "DIRECT LINK SECURITY MODE COMMAND", DLSMCC: "DIRECT LINK SECURITY MODE COMPLETE"}
-IE_SRC, IE_TGT, IE_RSC, IE_SECCAP, IE_NONCE, IE_ALGS, IE_IPCFG, IE_CAUSE, IE_MAC, IE_KID = range(1, 11)
+# ---- 5G ProSe U2N relay signalling: discovery (TS 24.554), PC5-S (TS 24.587), PC5-RRC (TS 38.331), security (TS 33.503,
+# 33.536). Message sets, IEs and order follow the specs; IEs are TLV with our tags (the specs' mandatory IEs are positional),
+# PC5-RRC is a compact binary form of the ASN.1, and code points are as read from the specs: check before reuse.
+# Discovery message type = discovery type 01 | content type | model (01 A, 10 B).
+PCD_ANN, PCD_SOL, PCD_RSP = 0x51, 0x56, 0x52  # Model A announcement, Model B solicitation, Model B response
+PCD = struct.Struct(">B3s6s4sB")      # type, relay service code, announcer/discoverer/discoveree User Info ID, MIC, UTC counter LSB
+L2H = struct.Struct(">3s3s")          # source and destination Layer-2 ID (the SL-SCH subheader + SCI 2-A carry them on the air)
+DISC_L2 = b"\xff\xa6\xc1"             # destination Layer-2 ID configured for relay discovery of RSC
+DLER, DLEA, DLEJ, DLRR, DLRA, DLSMC, DLSMCC, DLKQ, DLKR = 0x01, 0x02, 0x03, 0x07, 0x08, 0x0D, 0x0E, 0x12, 0x13
+IE_SRC, IE_TGT, IE_RSC, IE_SECCAP, IE_NONCE, IE_ALGS, IE_IPCFG, IE_CAUSE, _, IE_KID, IE_QOS, IE_KAC, IE_MIP = range(1, 14)
 IPCFG_DHCPV4 = 0x01                   # IP address configuration: DHCPv4 server
 SECCAP = b"\xe0\xe0"                  # UE PC5 security capabilities: NEA0-2, NIA0-2
-ALGS_CHOSEN = b"\x22"                  # chosen algorithms: ciphering 2, integrity 2 (here ESP AES-GCM-128 and HMAC-SHA-256/32)
-# PC5 key hierarchy, after TS 33.503 (user-plane based U2N relay security) and TS 33.536: a long-term root shared by the
-# fleet (standing in for the PRUK a 5G ProSe key management function would provision; here generated per run), KNRP per
-# remote-relay pair, KNRP-sess per link from Nonce_1 (request) and Nonce_2 (security mode command), and from it the keys.
-# KDF as TS 33.220 Annex B (HMAC-SHA-256 over FC || P0 || L0 || ...); the FC values are ours.
-FC_KNRP, FC_SESS, FC_KEY = 0x60, 0x61, 0x62
+ALGS_CHOSEN = b"\x22"                 # 128-NEA2 / 128-NIA2 for PC5-S and PC5-RRC; user plane: ESP AES-GCM-128
+SEC_PLAIN, SEC_INT, SEC_CIPH, SEC_NEW = 0, 1, 2, 3   # security header type (SEC_NEW: integrity, new context: the SMC)
+BEARER_PC5S, BEARER_RRC = 0, 1        # NIA2/NEA2 BEARER; DIRECTION 0 remote -> relay, 1 relay -> remote
+KA_S, KA_LOST = 1.0, 3                # keep-alive period (s) and unanswered requests before local release; max inactivity 3 s
+RRC_RCFG, RRC_RCFG_C = 0x01, 0x02     # RRCReconfigurationSidelink / RRCReconfigurationCompleteSidelink
+SLRB = struct.Struct(">BBBBB")        # slrb-PC5-ConfigIndex, mapped PFI, LCID, priority, RLC mode (0 UM, 1 AM)
+# Keys (TS 33.503 user-plane U2N security, TS 33.536): a fleet root standing in for the PRUK (no ProSe Anchor Function in
+# free5GC; generated per run) -> KNRP per remote-relay pair -> KNRP-sess per link (Nonce_1, Nonce_2) -> NRPIK, NRPEK, ESP keys.
+# Discovery: DUIK per RSC for the MIC. KDF as TS 33.220 Annex B (HMAC-SHA-256); the FC values are ours.
+FC_KNRP, FC_SESS, FC_KEY, FC_DUIK, FC_MIC = 0x60, 0x61, 0x62, 0x63, 0x64
 
 
 # QoS for relayed traffic (TS 23.304 5.6.2.1: the relay maps the remote's PC5 QoS to a QoS flow of its relay PDU session).
@@ -1656,8 +1681,9 @@ FC_KNRP, FC_SESS, FC_KEY = 0x60, 0x61, 0x62
 # carries the class through the IP hops. OAI's UE has one QoS flow (one QFI, one DRB) per session, so the 5QI is enforced
 # as the relay's QoS rules would be on the UE side: a strict-priority queue per class on the interfaces that send it
 # (the remote's and relay's sidelink UE, the relay session). Commands from the edge are left at best effort.
-L3_QOS = {"det": dict(pqi=58, fqi=7, dscp=34, band=0),       # positioning: 100 ms budget both ways
-          "lidar": dict(pqi=59, fqi=9, dscp=10, band=2)}     # LiDAR: 500 ms / 300 ms, lowest priority
+L3_QOS = {"det": dict(pfi=1, pqi=58, fqi=7, dscp=34, band=0, prio=1),     # positioning: 100 ms budget both ways
+          "lidar": dict(pfi=2, pqi=59, fqi=9, dscp=10, band=2, prio=3)}   # LiDAR: 500 ms / 300 ms, lowest priority
+PQIS = {q["pqi"] for q in L3_QOS.values()}
 
 
 def qos_qdisc(dev):
@@ -1674,18 +1700,80 @@ def kdf(key, fc, *ps):
 
 
 def pc5_keys(root, remote, relay, n1, n2):
-    """-> dict: integrity key for PC5-S, ESP keys and SPIs for both directions of one link."""
-    knrp = kdf(root, FC_KNRP, user_info(remote), user_info(relay))
-    sess = kdf(knrp, FC_SESS, n1, n2)
-    k = {d: kdf(sess, FC_KEY, bytes([d])) for d in (1, 2, 3)}
-    return dict(ik=k[3][:16], up=k[1][:20], down=k[2][:20],          # 16 B key + 4 B salt for rfc4106(gcm(aes))
-                spi_up=0x1000 + int.from_bytes(k[1][20:22], "big"), spi_down=0x1000 + int.from_bytes(k[2][20:22], "big"))
+    """-> dict: NRPIK, NRPEK, ESP keys and SPIs for one link, and its NIA2 COUNTs (tx, last rx) per bearer."""
+    sess = kdf(kdf(root, FC_KNRP, user_info(remote), user_info(relay)), FC_SESS, n1, n2)
+    k = {d: kdf(sess, FC_KEY, bytes([d])) for d in (1, 2, 3, 4)}
+    return dict(ik=k[3][:16], ek=k[4][:16], up=k[1][:20], down=k[2][:20],   # ESP: 16 B key + 4 B salt (rfc4106)
+                spi_up=0x1000 + int.from_bytes(k[1][20:22], "big"), spi_down=0x1000 + int.from_bytes(k[2][20:22], "big"),
+                tx=[0, 0], rx=[-1, -1])
 
 
-def pc5s_mac(ik, m):
-    return hmac.new(ik, m, hashlib.sha256).digest()[:4]
+def _iv(count, bearer, d):
+    return struct.pack(">IB", count, bearer << 3 | d << 2)    # COUNT | BEARER | DIRECTION, zero padded (TS 33.401 B.1)
+
+
+def nia2(k, count, bearer, d, m):
+    from cryptography.hazmat.primitives.ciphers import algorithms   # the controller's only third-party need
+    from cryptography.hazmat.primitives.cmac import CMAC
+    c = CMAC(algorithms.AES(k))
+    c.update(_iv(count, bearer, d) + bytes(3) + m)
+    return c.finalize()[:4]
+
+
+def nea2(k, count, bearer, d, m):
+    from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+    e = Cipher(algorithms.AES(k), modes.CTR(_iv(count, bearer, d) + bytes(11))).encryptor()
+    return e.update(m) + e.finalize()
+
+
+def seal(k, h, bearer, d, m):
+    """Security protected message: header type, MAC, sequence number (COUNT), message (ciphered for SEC_CIPH)."""
+    if h == SEC_PLAIN:
+        return bytes([h]) + m
+    k["tx"][bearer] += 1
+    c = k["tx"][bearer]
+    p = c.to_bytes(2, "big") + (nea2(k["ek"], c, bearer, d, m) if h == SEC_CIPH else m)
+    return bytes([h]) + nia2(k["ik"], c, bearer, d, p) + p
+
+
+def unseal(k, m, bearer, d):
+    """-> the plain message, or None: bad MAC or a replayed COUNT."""
+    if not k or len(m) < 7:
+        return None
+    c, p = int.from_bytes(m[5:7], "big"), m[5:]
+    if c <= k["rx"][bearer] or nia2(k["ik"], c, bearer, d, p) != m[1:5]:
+        return None
+    k["rx"][bearer] = c
+    return nea2(k["ek"], c, bearer, d, p[2:]) if m[0] == SEC_CIPH else p[2:]
+
+
+DUIK = None                           # set per run from the root (as a ProSe key management function would provision it)
+
+
+def disc_mic(m, utc):
+    return kdf(DUIK, FC_MIC, m[:PCD.size - 5], utc.to_bytes(4, "big"))[:4]
+
+
+def disc_pack(typ, ui, now):
+    utc = int(now)
+    m = PCD.pack(typ, RSC.to_bytes(3, "big"), ui, b"\0" * 4, utc & 0xFF)
+    return m[:PCD.size - 5] + disc_mic(m, utc) + m[-1:]
+
+
+def disc_check(m, now):
+    """-> (type, User Info ID) if the MIC holds for a UTC-based counter within 16 s of ours."""
+    if len(m) < PCD.size:
+        return None
+    typ, rsc, ui, mic, lsb = PCD.unpack_from(m)
+    utc = int(now) + ((lsb - int(now) + 128) & 0xFF) - 128
+    if int.from_bytes(rsc, "big") != RSC or abs(utc - now) > 16 or disc_mic(m, utc) != mic:
+        return None
+    return typ, ui
+
+
 CAUSE_NOT_RELAY = 0x05                # reject: this UE does not offer the relay service now
 CAUSE_NOT_NEEDED = 0x01               # release: direct communication to the target UE no longer needed
+CAUSE_LINK_FAIL = 0x07                # release: keep-alive unanswered (local)
 
 
 def user_info(agv):
@@ -1730,33 +1818,33 @@ def sl_rsrp(p, q):
 
 
 class L3Relay:
-    """--relay l3: a layer-3 UE-to-network relay, as in TS 23.304 / 24.554 / 38.304 (5G ProSe), over the OAI sidelink UEs.
-    Configuration (SL_RELAY_CFG, as SIB12 would carry it): an AGV may act as a relay while its Uu RSRP is between
-    threshLowRelay and threshHighRelay (with hysteresis), its session is settled, and its relay PDU session (DNN relay) is up;
-    then it sends a Model A discovery announcement on each of its PC5 links every --beacon-s. An AGV may select a relay
-    when its Uu RSRP is below threshHighRemote: among the announcements it heard with SD-RSRP above sl-RSRP-Thresh, the
-    strongest, keeping the current one unless another is sl-HystMin stronger; once linked it keeps that relay until its
-    own direct path is up (path switch). Link set-up is PC5-S: request, security mode command and complete (null algorithms),
-    accept with "IP address configuration: DHCPv4 server"; then the remote asks the relay's DHCPv4 server for an address.
-    The relay reports the remote (Remote UE Report, with that address) up its relay PDU session when the lease is granted,
-    and again when it ends. Data: the remote's app sends ordinary IP to the edge from its leased address; the kernel in the
-    relay's sidelink-UE netns forwards it over the AGV's LAN (GRE) to the relay's UE, which NATs it into its relay PDU
-    session. The relay's controller never sees the remote's messages. The remote queues its app messages meanwhile (L3Q_S)."""
+    """--relay l3: a layer-3 UE-to-network relay (TS 23.304, 24.554, 24.587, 38.304, 38.331, 33.503) over the OAI sidelink UEs.
+    Relay: Uu RSRP in [threshLowRelay, threshHighRelay] (SL_RELAY_CFG, as SIB12), settled, relay PDU session (DNN relay) up.
+    Discovery (--disc-model): A, eligible relays announce every --beacon-s; B, AGVs needing a relay solicit and eligible
+    relays respond. MIC under DUIK with the UTC-based counter; Layer-2 IDs self-assigned. Selection (38.304 8.2): below
+    threshHighRemote, the strongest relay heard above sl-RSRP-Thresh, sl-HystMin to reselect; kept until the direct path is up.
+    Link: PC5-S request (PC5 QoS flows) -> security mode command/complete (NIA2/NEA2 from then on) -> accept (DHCPv4, accepted
+    flows) -> PC5-RRC RRCReconfigurationSidelink/Complete (an SL-DRB per flow) -> DHCPv4 lease -> data; keep-alive every KA_S.
+    The relay sends a Remote UE Report at lease and release. Data is plain IP from the leased address: the relay's sidelink-UE
+    netns forwards it over the AGV's LAN (GRE) to its UE, which NATs it into the relay session; the controller never sees it."""
 
     def __init__(self, args):
+        global DUIK
         self.slcfg = dict(SL_RELAY_CFG)
-        self.disc = [{} for _ in range(3)]     # remote -> {relay: (t, SD-RSRP)} from announcements heard
+        self.disc = [{} for _ in range(3)]     # remote -> {relay: (t, SD-RSRP, relay's Layer-2 ID)} from discovery
         self.pc5c = {}                         # remote -> relay: link up and address leased (data flows)
-        self.link = {}                         # remote -> its link set-up: dict(g, st req|sec|dhcp|up, t0, tx, seq, ip)
-        self.rl = {}                           # (relay, remote) -> state on the relay's side: smc | acc
+        self.link = {}                         # remote -> its link: dict(g, st req|sec|rrc|dhcp|up, Layer-2 IDs, keys, ...)
+        self.rl = {}                           # (relay, remote) -> the relay's side: dict(st smc|acc, keys, peer's Layer-2 ID, ...)
         self.bar = [{} for _ in range(3)]      # remote -> {relay: until} after a reject
         self.rel_on = [False] * 3              # relay eligibility, with hysteresis
         self.rly = [None] * 3                  # the address of each AGV's relay PDU session, when up
         self.l3q = {}                          # remote -> [(t, app, meta)] waiting for the link
         self.ann_t = 0.0
         self.pc5seq = 0
-        self.l3st = dict(ann=0, pc5s=0, up=0, rel=0, app=0, q=0, rej=0, sec=0, badmac=0)
-        self.root = os.urandom(32)             # the fleet's PC5 root key (see pc5_keys)
+        self.l3st = dict.fromkeys("ann sol rsp badmic pc5s rrc ka kafail up rel app q rej sec badmac".split(), 0)
+        self.root = os.urandom(32)             # the fleet's root key (see pc5_keys)
+        self.l2 = [os.urandom(3) for _ in range(3)]   # each AGV's Layer-2 ID for discovery and as a relay
+        DUIK = kdf(self.root, FC_DUIK, RSC.to_bytes(3, "big"))
         self.relaying = {}                     # (relay, remote) -> leased address (one report each way)
         self.meas = {}                         # (rx AGV, tx AGV) -> board-to-board RSSI: calibration, filtered deviation
         super().__init__(args)
@@ -1796,69 +1884,78 @@ class L3Relay:
                 routes.append(f"{pool_of(l, side)}={lan_ip(i, 10 + 2 * l + side)}")
         return ["--privileged"], L3_IMAGE, ["--l3-lan", lan_ip(i, 2), "--l3-routes", ",".join(routes), "--relay-dev", RELAY_DEV]
 
-    def uncover(self, i):
-        self.rly[i] = None
+    def uncover(self, i, hard=False):
+        if hard or self.args.coverage != "rrc":
+            self.rly[i] = None                         # rrc: the relay PDU session survives re-establishment
         self.rel_on[i] = False
-        super().uncover(i)
+        super().uncover(i, hard)
 
-    # ---- PC5 signalling
+    # ---- PC5 signalling: every message carries its Layer-2 IDs (L2H) and goes to the sidelink UE of `frm` on its link with `to`
     def side_of(self, a, b):
         L, side = self.link_of(a, b)
         return L, side, os.path.join(self.args.w, f"sl{L['l']}{'mp'[side]}.sock")
 
     def to_sl(self, frm, to, tag, payload=b""):
-        """A message for the sidelink UE of `frm` on its link with `to` (the slfwd sidecar there sends or acts on it)."""
         L, side, sock = self.side_of(frm, to)
         if L["ip"][side] is None or L["ip"][1 - side] is None:
             return False
         try:
-            self.us.sendto(tag + payload, sock)
+            self.us.sendto(tag + payload, socket.MSG_DONTWAIT, sock)
             return True
         except OSError:
             return False
 
-    def pc5s(self, frm, to, typ, ies, seq=None, ik=None):
+    def ids(self, frm, to):
+        """(source, destination) Layer-2 IDs of frm's unicast link with to, and the direction (0 from the remote)."""
+        lk = self.link.get(frm)
+        if lk and lk["g"] == to:
+            return lk["l2"], lk["dl2"], 0
+        st = self.rl.get((frm, to))
+        return self.l2[frm], st["pl2"] if st else DISC_L2, 1
+
+    def pc5s(self, frm, to, typ, ies, seq=None, k=None, h=SEC_CIPH, dst=None, bearer=BEARER_PC5S, raw=None):
         if seq is None:
             self.pc5seq += 1
             seq = self.pc5seq
-        m = pc5s_pack(typ, seq, ies)
-        if ik:                                   # integrity protected: the MAC IE over the message without it
-            m += struct.pack(">BB", IE_MAC, 4) + pc5s_mac(ik, m)
-        ok = self.to_sl(frm, to, b"PCS", m)
-        if ok:
-            self.l3st["pc5s"] += 1
-            self.log("pc5s", a=frm, b=to, m=typ, s=seq)
-        return ok
+        src, d2, d = self.ids(frm, to)
+        m = seal(k, h if k else SEC_PLAIN, bearer, d, raw if raw is not None else pc5s_pack(typ, seq, ies))
+        if self.to_sl(frm, to, b"PRC" if bearer else b"PCS", L2H.pack(src, dst or d2) + m):
+            self.l3st["rrc" if bearer else "pc5s"] += 1
+            self.log("pc5rrc" if bearer else "pc5s", a=frm, b=to, m=typ, s=seq, h=h if k else 0)
+
+    def rrc_reconfig(self, relay, remote, st):
+        """RRCReconfigurationSidelink: one SL-DRB per accepted PC5 QoS flow (UM for positioning, AM for LiDAR)."""
+        rbs = [SLRB.pack(i, q["pfi"], 4 + i, q["prio"], int(f == "lidar"))
+               for i, (f, q) in enumerate(L3_QOS.items()) if q["pfi"] in st["qos"]]
+        self.pc5s(relay, remote, RRC_RCFG, None, k=st["k"], bearer=BEARER_RRC, raw=bytes([RRC_RCFG, st["txid"]]) + b"".join(rbs))
 
     def relay_eligible(self, g):
-        """TS 38.304 8.1: relay operation while threshLowRelay <= Uu RSRP <= threshHighRelay; here also settled, not itself
-        on a relay, and with its relay PDU session up. Hysteresis: enters inside [low + hystMin, high - hystMax]."""
+        """TS 38.304 8.1: threshLowRelay <= Uu RSRP <= threshHighRelay (entering inside the hysteresis); here also settled,
+        not itself on a relay, and its relay PDU session up."""
         c, q = self.slcfg, self.q[g]
-        if self.rel_on[g]:
-            inside = c["threshLowRelay"] <= q <= c["threshHighRelay"]
-        else:
-            inside = c["threshLowRelay"] + c["hystMinRelay"] <= q <= c["threshHighRelay"] - c["hystMaxRelay"]
-        on = inside and self.rly[g] is not None and self.ready(g) and self.serv.get(g) is None
+        h = 0 if self.rel_on[g] else 1
+        on = (c["threshLowRelay"] + h * c["hystMinRelay"] <= q <= c["threshHighRelay"] - h * c["hystMaxRelay"]
+              and self.rly[g] is not None and self.ready(g) and self.serv.get(g) is None)
         if on != self.rel_on[g]:
             self.rel_on[g] = on
             self.log("relayop", agv=g, on=int(on), q=round(q, 1))
         return on
 
     def announce(self, now):
+        """Model A: eligible relays announce. Model B: AGVs needing a relay solicit, eligible relays respond (on_disc)."""
         if now - self.ann_t < self.args.beacon_s:
             return
         self.ann_t = now
         for g in range(3):
-            if self.relay_eligible(g):
-                m = PCD.pack(PCD_ANN, RSC.to_bytes(3, "big"), user_info(g), b"\0\0\0\0", int(now) & 0xFF)
-                for o in range(3):
-                    if o != g and self.to_sl(g, o, b"DSC", m):
-                        self.l3st["ann"] += 1
+            elig = self.relay_eligible(g)
+            typ = (PCD_ANN if elig else None) if self.args.disc_model == "A" else None if self.ready(g) else PCD_SOL
+            if typ:
+                m = L2H.pack(self.l2[g], DISC_L2) + disc_pack(typ, user_info(g), now)
+                self.l3st["ann" if typ == PCD_ANN else "sol"] += sum(self.to_sl(g, o, b"DSC", m) for o in range(3) if o != g)
 
     def on_beacon_rssi(self, rx, tx, rssi):
-        """A measured PC5 sample: the RSSI of tx's beacon at rx's board. The boards share one desk, so the distance part of
-        SD-RSRP comes from the path-loss model; what is measured is the link's deviation from its calibrated mean (fades,
-        interference), layer-3 filtered (sl-FilterCoefficientRSRP)."""
+        """A beacon's RSSI at rx: SD-RSRP is the path-loss model plus this link's layer-3 filtered deviation from its
+        calibrated mean (the boards share one desk)."""
         if not 0 <= tx < 3 or tx == rx:
             return
         m = self.meas.setdefault((rx, tx), dict(cal=[], off=None, f=None, n=0, t=0.0))
@@ -1875,88 +1972,124 @@ class L3Relay:
         m["f"] = dev if m["f"] is None else (1 - a) * m["f"] + a * dev
 
     def sd_rsrp(self, me, peer):
-        """SD-RSRP of peer's discovery message at me: the path-loss model at their distance plus the measured deviation."""
         a, b = self.fleet.a[me], self.fleet.a[peer]
         m = self.meas.get((me, peer))
         dev = m["f"] if m and m["f"] is not None and time.time() - m["t"] < 3.0 else 0.0
         return sl_rsrp((a["x"], a["y"]), (b["x"], b["y"])) + dev, dev
 
-    def on_disc(self, me, peer, m):
-        if len(m) < PCD.size:
-            return
-        typ, rsc, ui, _mic, _utc = PCD.unpack_from(m)
-        if typ != PCD_ANN or int.from_bytes(rsc, "big") != RSC or agv_of_ui(ui) != peer:
-            return
+    def on_disc(self, me, peer, src, dst, m):
         now = time.time()
-        new = peer not in self.disc[me] or now - self.disc[me][peer][0] > 3 * self.args.beacon_s
-        sd, dev = self.sd_rsrp(me, peer)
-        self.disc[me][peer] = (now, sd)
-        if new:
-            self.log("disc", agv=me, relay=peer, sd=round(sd, 1), dev=round(dev, 1))
-
-    def on_pc5s(self, me, peer, m):
-        if len(m) < 3:
+        r = disc_check(m, now)
+        if not r or agv_of_ui(r[1]) != peer:
+            self.l3st["badmic"] += 1
             return
-        typ, seq, ies = pc5s_unpack(m)
-        now = time.time()
-        body = m[:-6] if IE_MAC in ies and len(m) >= 9 else m
+        typ = r[0]
+        if typ == PCD_SOL and dst == DISC_L2 and self.relay_eligible(me):
+            self.l3st["rsp"] += self.to_sl(me, peer, b"DSC", L2H.pack(self.l2[me], src) + disc_pack(PCD_RSP, user_info(me), now))
+        elif (typ, dst) in ((PCD_ANN, DISC_L2), (PCD_RSP, self.l2[me])):
+            new = peer not in self.disc[me] or now - self.disc[me][peer][0] > 3 * self.args.beacon_s
+            sd, dev = self.sd_rsrp(me, peer)
+            self.disc[me][peer] = (now, sd, src)
+            if new:
+                self.log("disc", agv=me, relay=peer, sd=round(sd, 1), dev=round(dev, 1), l2=src.hex(), model=self.args.disc_model)
 
-        def mac_ok(ik):
-            if ies.get(IE_MAC) == pc5s_mac(ik, body):
-                return True
+    def on_sig(self, me, peer, src, dst, m, bearer):
+        """A PC5-S or PC5-RRC message: unprotect it with the link's keys, then act as the relay or the remote."""
+        if not m:
+            return
+        lk, now = self.link.get(me), time.time()
+        remote = bool(lk and lk["g"] == peer and dst == lk["l2"])
+        st = None if remote else self.rl.get((me, peer))
+        if not remote and dst != self.l2[me]:
+            return
+        k = lk.get("k") if remote else st and st["k"]
+        if m[0] == SEC_PLAIN:
+            p = m[1:]
+        elif remote and m[0] == SEC_NEW and bearer == BEARER_PC5S and len(m) > 7 and lk["st"] in ("req", "sec"):
+            n2 = pc5s_unpack(m[7:])[2].get(IE_NONCE, b"")       # the SMC: its Nonce_2 gives the new context
+            k = lk["k"] if lk["st"] == "sec" else pc5_keys(self.root, me, peer, lk["nonce"], n2)
+            p = unseal(k, m, bearer, 1)
+        else:
+            p = unseal(k, m, bearer, 1 if remote else 0)
+        if p is None:
             self.l3st["badmac"] += 1
-            self.log("pc5s_badmac", a=me, b=peer, m=typ, s=seq)
-            return False
-        self.log("pc5s_rx", a=me, b=peer, m=typ, s=seq)
-        # ---- as the relay
-        if typ == DLER:
-            if not self.relay_eligible(me) or ies.get(IE_RSC) != RSC.to_bytes(3, "big"):
-                self.pc5s(me, peer, DLEJ, {IE_CAUSE: bytes([CAUSE_NOT_RELAY])}, seq)
-                return
-            st = self.rl.get((me, peer))
-            if not st or st["n1"] != ies.get(IE_NONCE):   # a new request (a repeat keeps its keys)
-                n2 = os.urandom(16)
-                st = self.rl[(me, peer)] = dict(st="smc", n1=ies.get(IE_NONCE, b""), n2=n2,
-                                                k=pc5_keys(self.root, peer, me, ies.get(IE_NONCE, b""), n2))
-            self.pc5s(me, peer, DLSMC, {IE_SECCAP: SECCAP, IE_NONCE: st["n2"], IE_ALGS: ALGS_CHOSEN, IE_KID: st["n2"][:1]},
-                      seq, ik=st["k"]["ik"])
-        elif typ == DLSMCC:
-            st = self.rl.get((me, peer))
-            if st and mac_ok(st["k"]["ik"]):
-                if st["st"] != "acc":
-                    st["st"] = "acc"
-                    self.sec_install(me, peer, "relay", st["k"])
-                self.pc5s(me, peer, DLEA, {IE_SRC: user_info(me), IE_IPCFG: bytes([IPCFG_DHCPV4])}, seq, ik=st["k"]["ik"])
-        elif typ == DLRR:
-            st = self.rl.pop((me, peer), None)
-            self.pc5s(me, peer, DLRA, {}, seq, ik=st["k"]["ik"] if st else None)
-            if st:
-                self.to_sl(me, peer, b"SEX")
-            self.end_relaying(me, peer)
-        # ---- as the remote
-        lk = self.link.get(me)
-        if not lk or lk["g"] != peer:
+            self.log("pc5s_badmac", a=me, b=peer, h=m[0])
             return
-        if typ == DLSMC and lk["st"] in ("req", "sec"):
-            k = pc5_keys(self.root, me, peer, lk["nonce"], ies.get(IE_NONCE, b""))
-            if not mac_ok(k["ik"]):
+        if bearer == BEARER_RRC:
+            return self.on_rrc(me, peer, remote, lk if remote else st, p)
+        typ, seq, ies = pc5s_unpack(p)
+        if k and m[0] == SEC_PLAIN and typ not in (DLER, DLEJ):
+            return                                       # with a security context, only these may come unprotected
+        self.log("pc5s_rx", a=me, b=peer, m=typ, s=seq, h=m[0])
+        if remote:
+            self.as_remote(me, peer, lk, k, typ, seq, ies, now)
+        else:
+            self.as_relay(me, peer, src, st, typ, seq, ies, now)
+
+    def as_relay(self, me, peer, src, st, typ, seq, ies, now):
+        if st:
+            st["ka"] = now
+        if typ == DLER:
+            if not self.relay_eligible(me) or ies.get(IE_RSC) != RSC.to_bytes(3, "big") or ies.get(IE_TGT, user_info(me)) != user_info(me):
+                self.pc5s(me, peer, DLEJ, {IE_CAUSE: bytes([CAUSE_NOT_RELAY])}, seq, dst=src)
                 return
+            n1 = ies.get(IE_NONCE, b"")
+            if not st or st["n1"] != n1:                 # a new request (a repeat keeps its context)
+                n2, q = os.urandom(16), ies.get(IE_QOS, b"")
+                st = self.rl[(me, peer)] = dict(st="smc", n1=n1, n2=n2, k=pc5_keys(self.root, peer, me, n1, n2), pl2=src, ka=now,
+                                                qos={q[i] for i in range(0, len(q) - 1, 2) if q[i + 1] in PQIS}, txid=0, rrc=False)
+            self.pc5s(me, peer, DLSMC, {IE_SECCAP: SECCAP, IE_NONCE: st["n2"], IE_ALGS: ALGS_CHOSEN, IE_KID: st["n2"][:1]},
+                      seq, k=st["k"], h=SEC_NEW)
+        elif not st:
+            return
+        elif typ == DLSMCC:
+            if st["st"] == "smc":
+                st["st"] = "acc"
+                self.sec_install(me, peer, "relay", st["k"])
+            qos = b"".join(bytes([q["pfi"], q["pqi"]]) for q in L3_QOS.values() if q["pfi"] in st["qos"])
+            self.pc5s(me, peer, DLEA, {IE_SRC: user_info(me), IE_IPCFG: bytes([IPCFG_DHCPV4]), IE_QOS: qos}, seq, k=st["k"])
+            self.rrc_reconfig(me, peer, st)              # sent with every accept: the remote's retries cover a lost one
+        elif typ == DLKQ:
+            self.pc5s(me, peer, DLKR, {IE_KAC: ies.get(IE_KAC, b"")}, seq, k=st["k"])
+        elif typ == DLRR:
+            self.pc5s(me, peer, DLRA, {}, seq, k=st["k"])
+            self.drop_remote(me, peer, "released")
+
+    def as_remote(self, me, peer, lk, k, typ, seq, ies, now):
+        if typ == DLSMC and lk["st"] in ("req", "sec"):
             if lk["st"] == "req":
-                lk.update(k=k)
+                lk["k"] = k
                 self.sec_install(me, peer, "remote", k)
             lk.update(st="sec", tx=now)
-            self.pc5s(me, peer, DLSMCC, {IE_SECCAP: SECCAP}, seq, ik=lk["k"]["ik"])
-        elif typ == DLEA and lk["st"] in ("req", "sec"):
-            if "k" not in lk or not mac_ok(lk["k"]["ik"]):
-                return
-            if ies.get(IE_IPCFG) == bytes([IPCFG_DHCPV4]):
-                lk.update(st="dhcp", tx=now)
-                self.to_sl(me, peer, b"DHC", bytes([me]))
+            self.pc5s(me, peer, DLSMCC, {IE_SECCAP: SECCAP}, seq, k=k)
+        elif typ == DLEA and lk["st"] in ("sec", "rrc") and ies.get(IE_IPCFG) == bytes([IPCFG_DHCPV4]):
+            q = ies.get(IE_QOS, b"")
+            lk.update(st="rrc" if lk["st"] == "sec" else lk["st"], qos={q[i] for i in range(0, len(q) - 1, 2)})
+        elif typ == DLKR:
+            lk.update(ka=now, kmiss=0)
         elif typ == DLEJ:
             self.bar[me][peer] = now + 3.0
             self.l3st["rej"] += 1
             del self.link[me]
             print(f"{time.strftime('%T')} L3 relay: AGV {NAMES[peer]} rejected AGV {NAMES[me]}'s direct link request", flush=True)
+
+    def on_rrc(self, me, peer, remote, s, p):
+        if remote and p[0] == RRC_RCFG and s["st"] in ("rrc", "dhcp", "up"):
+            s["slrb"] = [SLRB.unpack_from(p, i) for i in range(2, len(p) - SLRB.size + 1, SLRB.size)]
+            self.pc5s(me, peer, RRC_RCFG_C, None, k=s["k"], bearer=BEARER_RRC, raw=bytes([RRC_RCFG_C, p[1]]))
+            if s["st"] == "rrc":
+                self.log("slrb", agv=me, relay=peer, rb=s["slrb"])
+                s.update(st="dhcp", tx=time.time())
+                self.to_sl(me, peer, b"DHC", bytes([me]))
+        elif not remote and p[0] == RRC_RCFG_C and len(p) > 1 and p[1] == s["txid"]:
+            s["rrc"] = True
+
+    def drop_remote(self, relay, remote, why):
+        """The relay's side of a link ends: security associations, Remote UE Report."""
+        if self.rl.pop((relay, remote), None):
+            self.to_sl(relay, remote, b"SEX")
+            self.log("pc5drop", relay=relay, remote=remote, why=why)
+        self.end_relaying(relay, remote)
 
     def on_lease(self, me, peer, ip):
         """The remote's DHCPv4 client got an address from its relay: data can flow."""
@@ -1964,7 +2097,7 @@ class L3Relay:
         if not lk or lk["g"] != peer or lk["st"] != "dhcp":
             return
         now = time.time()
-        lk.update(st="up", ip=ip)
+        lk.update(st="up", ip=ip, ka=now, kat=now)
         self.pc5c[me] = peer
         self.l3st["up"] += 1
         self.log("pc5conn", agv=me, relay=peer, on=1, ip=ip, ms=round((now - lk["t0"]) * 1000))
@@ -1990,7 +2123,7 @@ class L3Relay:
         """Remote UE Report (TS 23.304 6.5.1.2): who is behind the relay and its address, up the relay PDU session."""
         m = b"RUR1" + json.dumps({"relay": relay, "remote": remote, "ui": user_info(remote).hex(), "ip": ip, "ev": ev}).encode()
         try:
-            self.us.sendto(m, os.path.join(self.args.w, f"fwd{relay + 1}.sock"))
+            self.us.sendto(m, socket.MSG_DONTWAIT, os.path.join(self.args.w, f"fwd{relay + 1}.sock"))
         except OSError:
             pass
         self.log("rur", relay=relay, remote=remote, ev=ev, ip=ip)
@@ -2003,41 +2136,61 @@ class L3Relay:
             self.release(r)
         now = time.time()
         self.pc5seq += 1
-        self.link[r] = dict(g=g, st="req", t0=now, tx=now, seq=self.pc5seq, ip=None, nonce=os.urandom(16))
+        self.link[r] = dict(g=g, st="req", t0=now, tx=now, seq=self.pc5seq, ip=None, nonce=os.urandom(16), l2=os.urandom(3),
+                            dl2=self.disc[r].get(g, (0, 0, DISC_L2))[2], kmiss=0, kac=0)
         self.dler(r)
 
     def dler(self, r):
         lk = self.link[r]
-        g = lk["g"]
-        self.pc5s(r, g, DLER, {IE_SRC: user_info(r), IE_TGT: user_info(g), IE_RSC: RSC.to_bytes(3, "big"), IE_SECCAP: SECCAP,
-                               IE_NONCE: lk["nonce"], IE_KID: lk["nonce"][:1]}, lk["seq"])
+        qos = b"".join(bytes([q["pfi"], q["pqi"]]) for q in L3_QOS.values())
+        self.pc5s(r, lk["g"], DLER, {IE_SRC: user_info(r), IE_TGT: user_info(lk["g"]), IE_RSC: RSC.to_bytes(3, "big"),
+                                     IE_SECCAP: SECCAP, IE_NONCE: lk["nonce"], IE_KID: lk["nonce"][:1], IE_QOS: qos}, lk["seq"])
 
     def sec_install(self, me, peer, role, k):
         """The link's ESP security associations and policies in me's sidelink UE (slfwd does the ip xfrm)."""
         L, side = self.link_of(me, peer)
-        rside = side if role == "relay" else 1 - side
-        up_out = role == "remote"                 # the remote sends with the up key, the relay with the down key
-        d = dict(role=role, pool=pool_of(L["l"], rside),
-                 k_out=(k["up"] if up_out else k["down"]).hex(), spi_out=k["spi_up"] if up_out else k["spi_down"],
-                 k_in=(k["down"] if up_out else k["up"]).hex(), spi_in=k["spi_down"] if up_out else k["spi_up"])
+        up = role == "remote"                    # the remote sends with the up key, the relay with the down key
+        d = dict(role=role, pool=pool_of(L["l"], side if role == "relay" else 1 - side),
+                 k_out=k["up" if up else "down"].hex(), spi_out=k["spi_up" if up else "spi_down"],
+                 k_in=k["down" if up else "up"].hex(), spi_in=k["spi_down" if up else "spi_up"])
         self.to_sl(me, peer, b"SEC", json.dumps(d).encode())
         self.l3st["sec"] += 1
-        self.log("pc5sec", a=me, b=peer, role=role, alg="ESP rfc4106(gcm(aes)) 128, PC5-S HMAC-SHA-256/32")
+        self.log("pc5sec", a=me, b=peer, role=role, alg="PC5-S/RRC 128-NEA2/NIA2, ESP rfc4106(gcm(aes)) 128")
 
-    def release(self, r):
-        lk = self.link.pop(r, None)
+    def release(self, r, cause=CAUSE_NOT_NEEDED):
+        lk = self.link.get(r)
         if not lk:
             return
         g = lk["g"]
         if lk["st"] in ("dhcp", "up"):
             self.to_sl(r, g, b"DHR")                 # DHCPRELEASE, and the address off its interface
-        self.pc5s(r, g, DLRR, {IE_CAUSE: bytes([CAUSE_NOT_NEEDED])}, ik=lk["k"]["ik"] if "k" in lk else None)
+        self.pc5s(r, g, DLRR, {IE_CAUSE: bytes([cause])}, k=lk.get("k"))
+        del self.link[r]
         if "k" in lk:
-            self.to_sl(r, g, b"SEX")                 # its security associations removed
+            self.to_sl(r, g, b"SEX")
         if self.pc5c.pop(r, None) is not None:
             self.l3st["rel"] += 1
-            self.log("pc5conn", agv=r, relay=g, on=0)
-            print(f"{time.strftime('%T')} L3 relay: AGV {NAMES[r]} released its link to AGV {NAMES[g]}", flush=True)
+            self.log("pc5conn", agv=r, relay=g, on=0, cause=cause)
+            print(f"{time.strftime('%T')} L3 relay: AGV {NAMES[r]} released its link to AGV {NAMES[g]}"
+                  f"{' (keep-alive unanswered)' if cause == CAUSE_LINK_FAIL else ''}", flush=True)
+
+    def keepalive(self, now):
+        """PC5 unicast link keep-alive (TS 24.587): the remote asks every KA_S; KA_LOST unanswered -> local release. The relay
+        drops a link it heard nothing on for KA_LOST + 1 periods (its Remote UE Report then says released)."""
+        for r, lk in list(self.link.items()):
+            if lk["st"] == "up" and now - lk["kat"] >= KA_S:
+                if lk["kmiss"] >= KA_LOST:
+                    self.l3st["kafail"] += 1
+                    self.release(r, CAUSE_LINK_FAIL)
+                    continue
+                lk["kac"] += 1
+                lk.update(kat=now, kmiss=lk["kmiss"] + 1)
+                self.pc5s(r, lk["g"], DLKQ, {IE_KAC: lk["kac"].to_bytes(4, "big"), IE_MIP: bytes([int(KA_S * (KA_LOST + 1))])},
+                          k=lk["k"])
+                self.l3st["ka"] += 1
+        for (g, r), st in list(self.rl.items()):
+            if now - st["ka"] > KA_S * (KA_LOST + 1):
+                self.drop_remote(g, r, "keep-alive")
 
     # ---- relay selection by the remote (TS 38.304 8.2), from what it heard
     def pick(self, node):
@@ -2048,6 +2201,10 @@ class L3Relay:
             return None                            # Uu good enough: no relay (re-attaching, it queues for its own UE)
         heard = {g: v[1] for g, v in self.disc[node].items()
                  if now - v[0] <= 3 * self.args.beacon_s and v[1] > c["sl-RSRP-Thresh"] and self.bar[node].get(g, 0) < now}
+        if cur is not None and self.q[node] >= c["threshHighRemote"]:
+            v = self.disc[node].get(cur)            # back in coverage, its own UE re-attaching: no reselection; keep the
+            if v and now - v[0] <= KEEP_GAP_S and v[1] > c["sl-RSRP-Thresh"] and self.bar[node].get(cur, 0) < now:
+                return cur                         # relay while heard in the last KEEP_GAP_S (lost announcements)
         if not heard:
             return None
         best = max(heard, key=heard.get)
@@ -2080,7 +2237,8 @@ class L3Relay:
         try:
             f = meta["f"]
             q = L3_QOS.get(FLOWS[f] if isinstance(f, int) and 0 <= f < len(FLOWS) else f)
-            if not self.to_sl(node, nxt, b"APP", bytes([q["dscp"] if q else 0]) + app):
+            ok = q and q["pfi"] in self.link.get(node, {}).get("qos", ())       # a flow the relay accepted
+            if not self.to_sl(node, nxt, b"APP", bytes([q["dscp"] if ok else 0]) + app):
                 raise OSError("sidelink UE not up")
             self.l3st["app"] += 1
             self.log("hop", agv=meta["agv"], f=meta["f"], s=meta["s"], a=node, b=nxt, l3=1)
@@ -2120,68 +2278,64 @@ class L3Relay:
                 print(f"{time.strftime('%T')} L3 relay: AGV {NAMES[r]} -> AGV {NAMES[lk['g']]}: no link after "
                       f"{LINK_GIVEUP_S:.0f} s ({lk['st']}), starting over", flush=True)
                 self.release(r)
-                continue
-            g = lk["g"]
-            if lk["st"] == "req" and now - lk["tx"] > PC5S_RETRY_S:
+            elif now - lk["tx"] > (DHCP_RETRY_S if lk["st"] == "dhcp" else PC5S_RETRY_S):
                 lk["tx"] = now
-                self.dler(r)
-            elif lk["st"] == "sec" and now - lk["tx"] > PC5S_RETRY_S:
-                lk["tx"] = now
-                self.pc5s(r, g, DLSMCC, {IE_SECCAP: SECCAP}, lk["seq"], ik=lk["k"]["ik"])
-            elif lk["st"] == "dhcp" and now - lk["tx"] > DHCP_RETRY_S:
-                lk["tx"] = now
-                self.to_sl(r, g, b"DHC", bytes([r]))
+                if lk["st"] == "req":
+                    self.dler(r)
+                elif lk["st"] == "dhcp":
+                    self.to_sl(r, lk["g"], b"DHC", bytes([r]))
+                else:                                 # sec, rrc: the complete again (the relay repeats accept + PC5-RRC)
+                    self.pc5s(r, lk["g"], DLSMCC, {IE_SECCAP: SECCAP}, lk["seq"], k=lk["k"])
+        self.keepalive(now)
         super().tick(now)
 
     def on_ctl(self, p):
-        if p[:3] in (b"RRS", b"RRA") and len(p) >= 5:       # Remote UE report sent as NAS / its response from the SMF
-            k = "rur_nas" if p[:3] == b"RRS" else "rur_rsp"
+        tag = p[:3]
+        if tag in (b"RRS", b"RRA") and len(p) >= 5:       # Remote UE report sent as NAS / its response from the SMF
+            k = "rur_nas" if tag == b"RRS" else "rur_rsp"
             self.l3st[k] = self.l3st.get(k, 0) + 1
             self.log(k, relay=p[3] - 1, pti=p[4])
-            return
-        if p[:3] == b"RLY" and len(p) >= 4:
-            i = p[3] - 1
-            ip = p[4:].decode(errors="replace")
+        elif tag == b"RLY" and len(p) >= 4:
+            i, ip = p[3] - 1, p[4:].decode(errors="replace")
             if self.rly[i] != ip:
                 self.rly[i] = ip
                 self.log("rlysess", agv=i, ip=ip)
                 print(f"{time.strftime('%T')} AGV {NAMES[i]}: relay PDU session (DNN relay) up, {ip}", flush=True)
-            return
-        if p[:3] in (b"SLA", b"SLS", b"SLD", b"SLI", b"SLL") and len(p) > 5:
+        elif tag in (b"SLA", b"SLS", b"SLP") and len(p) > 5 + L2H.size:     # discovery, PC5-S, PC5-RRC
             L, side = self.sl[p[3]], p[4]
-            me, peer = L["agv"][side], L["agv"][1 - side]
-            body = p[5:]
-            if p[:3] == b"SLA":
-                self.on_disc(me, peer, body)
-            elif p[:3] == b"SLS":
-                self.on_pc5s(me, peer, body)
-            elif p[:3] == b"SLI":
+            src, dst = L2H.unpack_from(p, 5)
+            args = (L["agv"][side], L["agv"][1 - side], src, dst, p[5 + L2H.size:])
+            self.on_disc(*args) if tag == b"SLA" else self.on_sig(*args, BEARER_PC5S if tag == b"SLS" else BEARER_RRC)
+        elif tag in (b"SLD", b"SLI", b"SLL") and len(p) > 5:
+            L, side = self.sl[p[3]], p[4]
+            me, peer, body = L["agv"][side], L["agv"][1 - side], p[5:]
+            if tag == b"SLI":
                 self.on_lease(me, peer, body.decode(errors="replace"))
-            elif p[:3] == b"SLL":
+            elif tag == b"SLL":
                 try:
                     d = json.loads(body)
                     self.on_server(me, peer, d["ev"], d["ip"])
                 except (ValueError, KeyError):
                     pass
-            else:                              # a command from the edge, reached me through my relay
-                if len(body) >= APP.size and body[:4] == b"AGC1":
-                    agv, flow, seq, te = APP.unpack_from(body)[1:5]
-                    if agv == me:
-                        self.st["cmd_rx"] += 1
-                        self.log("cmdrx", agv=agv, s=seq, te=te, tr=round(time.time(), 4), l3=1)
-            return
-        super().on_ctl(p)
+            elif len(body) >= APP.size and body[:4] == b"AGC1":    # a command from the edge, through my relay
+                agv, _f, seq, te = APP.unpack_from(body)[1:5]
+                if agv == me:
+                    self.st["cmd_rx"] += 1
+                    self.log("cmdrx", agv=agv, s=seq, te=te, tr=round(time.time(), 4), l3=1)
+        else:
+            super().on_ctl(p)
 
     def extra_stats(self):
         s, self.l3st = self.l3st, dict.fromkeys(self.l3st, 0)
+        ag = lambda f: "".join(NAMES[g] for g in range(3) if f(g)) or "-"
         links = " ".join(f"{NAMES[r]}->{NAMES[g]}" for r, g in self.pc5c.items()) or "none"
-        rel = "".join(NAMES[g] for g in range(3) if self.rel_on[g]) or "-"
-        sess = "".join(NAMES[g] for g in range(3) if self.rly[g]) or "-"
         meas = " ".join(f"{NAMES[t]}>{NAMES[r]} {m['off']}{m['f']:+.1f}" for (r, t), m in sorted(self.meas.items())
                         if m["off"] is not None and m["f"] is not None)
-        return (super().extra_stats() + f"  L3: relays {rel} (relay sessions {sess}), links {links}, ann {s['ann']}, "
-                f"PC5-S {s['pc5s']} (bad MAC {s['badmac']}), SAs {s['sec']}, RUR NAS {s.get('rur_nas', 0)}/{s.get('rur_rsp', 0)} answered, up {s['up']}, rel {s['rel']}, rej {s['rej']}, via relay {s['app']}, queued {s['q']}, "
-                f"PC5 RSSI dBm {meas or 'calibrating'}")
+        return (super().extra_stats() + f"  L3: relays {ag(lambda g: self.rel_on[g])} (relay sessions {ag(lambda g: self.rly[g])}), "
+                f"links {links}, disc {self.args.disc_model} ann {s['ann']} sol {s['sol']} rsp {s['rsp']} bad MIC {s['badmic']}, "
+                f"PC5-S {s['pc5s']} RRC {s['rrc']} (bad MAC {s['badmac']}), keep-alive {s['ka']} failed {s['kafail']}, "
+                f"SAs {s['sec']}, RUR NAS {s.get('rur_nas', 0)}/{s.get('rur_rsp', 0)} answered, up {s['up']}, rel {s['rel']}, "
+                f"rej {s['rej']}, via relay {s['app']}, queued {s['q']}, PC5 RSSI dBm {meas or 'calibrating'}")
 
 
 class CoverOai(CoverGw, Pc5Oai):
@@ -2529,7 +2683,8 @@ def slfwd(a):
     os.chmod(me, 0o777)
     ctl = os.path.join(a.w, "ctl.sock")
     s, t_rdy = None, 0.0
-    app = dsc = pcs = dsrv = dcli = None
+    app = dsrv = dcli = None
+    sig = {}                                         # tag -> socket of discovery, PC5-S, PC5-RRC
     app_tos = 0
     srv = cli = None
     l3 = a.l3_agv is not None
@@ -2559,7 +2714,7 @@ def slfwd(a):
                     if l3:
                         try:
                             l3_sl_setup(a, dev)
-                            dsc, pcs = udp(dev, DISC_PORT), udp(dev, PC5S_PORT)
+                            sig = {t: udp(dev, port) for t, (port, _) in SIG_PORTS.items()}
                             dsrv, dcli = udp(dev, DHCP_SRV), udp(dev, DHCP_CLI)
                             srv, cli = DhcpServer(a.l3_pool, ip), DhcpClient(a.l3_agv)
                         except OSError as e:
@@ -2580,7 +2735,7 @@ def slfwd(a):
             p = cli.tick(now)
             if p:
                 dcli.sendto(p, (a.peer, DHCP_SRV))
-        r, _, _ = select.select([x for x in (u, s, app, dsc, pcs, dsrv, dcli) if x], [], [], 0.1)
+        r, _, _ = select.select([x for x in (u, s, app, dsrv, dcli, *sig.values()) if x], [], [], 0.1)
         if u in r:
             m = u.recv(4096)
             try:
@@ -2589,10 +2744,8 @@ def slfwd(a):
                         app_tos = m[3]
                         app.setsockopt(socket.IPPROTO_IP, socket.IP_TOS, app_tos << 2)
                     app.send(m[4:])
-                elif m[:3] == b"DSC" and dsc:
-                    dsc.sendto(m[3:], (a.peer, DISC_PORT))
-                elif m[:3] == b"PCS" and pcs:
-                    pcs.sendto(m[3:], (a.peer, PC5S_PORT))
+                elif m[:3] in sig:
+                    sig[m[:3]].sendto(m[3:], (a.peer, SIG_PORTS[m[:3]][0]))
                 elif m[:3] == b"DHC" and cli:
                     if cli.st == "bound" and cli.ip:       # already leased (a retransmitted request): report again
                         u.sendto(b"SLI" + tag + cli.ip.encode(), ctl)
@@ -2617,7 +2770,7 @@ def slfwd(a):
                           f"and DHCP" + (f"; FAILED: {bad}" if bad else ""), flush=True)
                 elif m[:3] == b"SEX" and l3:
                     sh("ip xfrm policy flush; ip xfrm state flush")
-                elif m[:3] not in (b"APP", b"DSC", b"PCS", b"DHC", b"DHR", b"SEC", b"SEX"):
+                elif m[:3] not in (b"APP", b"DHC", b"DHR", b"SEC", b"SEX", *SIG_PORTS):
                     s.send(m)
             except OSError:
                 pass
@@ -2656,7 +2809,7 @@ def slfwd(a):
                     print(f"slfwd {a.link}{side}: DHCPv4 lease {leased} from {cli.sid}" + (f"; FAILED: {bad}" if bad else ""), flush=True)
             except OSError as e:
                 print(f"slfwd {a.link}{side}: DHCPv4 client: {e}", flush=True)
-        for sk, tg in ((app, b"SLD"), (dsc, b"SLA"), (pcs, b"SLS")):
+        for sk, tg in ((app, b"SLD"), *((sig[t], rx) for t, (_, rx) in SIG_PORTS.items() if t in sig)):
             if sk and sk in r:
                 try:
                     u.sendto(tg + tag + sk.recv(4096), ctl)
@@ -2746,6 +2899,8 @@ def main():
     g.add_argument("--egress-settle", type=float, default=8.0,
                    help="per-agv, 2 in coverage: seconds a newly attached UE waits before it takes the fleet's traffic")
     g.add_argument("--attach-timeout", type=float, default=30, help="per-agv: restart a UE that has no session after this")
+    g.add_argument("--coverage", default="restart", choices=["restart", "rrc"], help="per-agv, losing coverage: restart = "
+                   "stop the UE, attach anew; rrc = the UE runs on without DL: RLF (T310), RRC re-establishment (T311)")
     g.add_argument("--topology", default="chain", choices=["chain", "dual", "cover"],
                    help="chain: pivot <- relay <- remote; dual: two gateways attached, the remote picks one per message (needs --uu per-agv)")
     g.add_argument("--sticky-s", type=float, default=5.0, help="dual, --pick sticky: the least time on one gateway")
@@ -2757,6 +2912,8 @@ def main():
                    help="cover with --pc5 oai: app = the relay AGV's controller passes the remote's messages on; l3 = a layer-3 "
                         "UE-to-network relay as in TS 23.304: SIB12-style thresholds, PC5 discovery and PC5-S link set-up (24.554), "
                         "DHCPv4 from the relay, NAT into the relay's own PDU session (DNN relay), Remote UE Report")
+    g.add_argument("--disc-model", default="A", choices=["A", "B"], help="l3: relay discovery Model A (announce) or B "
+                   "(solicit / respond)")
     g.add_argument("--sl-mode1", action="store_true", help="sidelink mode 1: the gNB grants the sidelink air (gnb_bridge "
                    "--sl-mode1, nrlink v7 boards): packets are staged on the boards, SL-BSRs ride in the uplink; out of "
                    "coverage an AGV uses the pool")

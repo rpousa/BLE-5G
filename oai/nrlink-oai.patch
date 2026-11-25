@@ -75,7 +75,7 @@
    // wait for end of program
 --- a/executables/nrlink_ue.c
 +++ b/executables/nrlink_ue.c
-@@ -0,0 +1,462 @@
+@@ -0,0 +1,531 @@
 +/*
 + * nrlink UE side: L1 emulation replacing UE_thread (see nfapi/oai_integration/nrlink_proto.h).
 + *
@@ -88,6 +88,7 @@
 +
 +#include <arpa/inet.h>
 +#include <errno.h>
++#include <math.h>
 +#include <poll.h>
 +#include <stdlib.h>
 +#include <string.h>
@@ -107,6 +108,12 @@
 +#include "common/utils/time_manager/time_manager.h"
 +#include "nr_phy_common.h"
 +#include "log.h"
++
++/* Out of coverage the bridge sends no DL slots. After NO_DL_SLOTS without one the UE's clock runs on at the measured slot
++ * rate: synchronized, each frame reports out-of-sync (N310 -> T310 -> RLF); after RLF (RRC's synch request) it searches,
++ * ticking the RRC timers (T311). The next SSB re-syncs it, and RRC re-establishes the connection. */
++#define NO_DL_SLOTS 40 /* the slot clock is dilated and DL comes in bursts: two frames, and at least 0.5 s */
++static uint8_t s_conn; /* header flags bit 0: MAC connected */
 +#include "common/utils/utils.h"
 +#include "../nfapi/oai_integration/nrlink_proto.h"
 +
@@ -328,6 +335,17 @@
 +  UE->if_inst->dl_indication(&dl);
 +}
 +
++static const dl_items_t OOS; /* a slot's items out of coverage */
++
++static void deliver_out_of_sync(PHY_VARS_NR_UE *UE, int frame, int slot)
++{
++  fapi_nr_rx_indication_t rx_ind = {.number_pdus = 1}; /* an SSB not decoded: radio link monitoring only */
++  rx_ind.rx_indication_body[0].pdu_type = FAPI_NR_RX_PDU_TYPE_SSB;
++  rx_ind.rx_indication_body[0].ssb_pdu.radiolink_monitoring = RLM_out_of_sync;
++  nr_downlink_indication_t dl = {.module_id = UE->Mod_id, .cc_id = UE->CC_id, .frame = frame, .slot = slot, .rx_ind = &rx_ind};
++  UE->if_inst->dl_indication(&dl);
++}
++
 +static void deliver_dcis(PHY_VARS_NR_UE *UE, int frame, int slot, const dl_items_t *items, emu_dl_t *cfg)
 +{
 +  fapi_nr_dci_indication_t dci_ind = {.SFN = frame, .slot = slot};
@@ -411,6 +429,13 @@
 +  }
 +}
 +
++static void rrc_tick(PHY_VARS_NR_UE *UE, int frame)
++{
++  static int hfn; /* per frame, as nr-ue.c does: T300, T301, T304, T310, T311, T319 */
++  hfn += frame == 0;
++  nr_ue_rrc_timer_trigger(UE->Mod_id, hfn, frame, 0);
++}
++
 +static void process_slot(PHY_VARS_NR_UE *UE, int abs_slot, const dl_items_t *items)
 +{
 +  const NR_DL_FRAME_PARMS *fp = &UE->frame_parms;
@@ -425,6 +450,8 @@
 +  }
 +
 +  time_manager_iq_samples(1, spf * 100);
++  if (slot == 0)
++    rrc_tick(UE, frame);
 +  drain_rrc(UE);
 +  UE->if_inst->slot_indication(UE->Mod_id, false);
 +
@@ -433,7 +460,10 @@
 +    memset(&cfg, 0, sizeof(cfg));
 +    nr_downlink_indication_t dl = {.module_id = UE->Mod_id, .cc_id = UE->CC_id, .frame = frame, .slot = slot, .phy_data = &cfg};
 +    UE->if_inst->dl_indication(&dl); /* MAC configures the search spaces to monitor */
-+    if (items) {
++    if (items == &OOS) {
++      if (slot == 0)
++        deliver_out_of_sync(UE, frame, slot);
++    } else if (items) {
 +      if (items->ssb)
 +        deliver_ssb(UE, frame, slot, items->ssb);
 +      deliver_dcis(UE, frame, slot, items, &cfg);
@@ -446,7 +476,8 @@
 +    emu_msg_t m = {.buf = s_tx, .hdr = (nrlink_hdr_t *)s_tx, .len = sizeof(nrlink_hdr_t)};
 +    NR_UE_MAC_INST_t *mac = get_mac_inst(UE->Mod_id);
 +    s_crnti = mac->crnti;
-+    *m.hdr = (nrlink_hdr_t){.magic = NRLINK_MAGIC, .type = NRLINK_MSG_UL_SLOT, .sfn = frame_tx, .slot = slot_tx, .rnti = s_crnti};
++    s_conn = mac->state == UE_CONNECTED;
++    *m.hdr = (nrlink_hdr_t){.magic = NRLINK_MAGIC, .type = NRLINK_MSG_UL_SLOT, .sfn = frame_tx, .slot = slot_tx, .flags = s_conn, .rnti = s_crnti};
 +    s_ul = &m;
 +    nr_phy_data_tx_t phy_data = {0};
 +    nr_uplink_indication_t ul = {.module_id = UE->Mod_id, .frame = frame_tx, .slot = slot_tx, .phy_data = &phy_data};
@@ -459,7 +490,7 @@
 +
 +static void send_hello(void)
 +{
-+  nrlink_hdr_t h = {.magic = NRLINK_MAGIC, .type = NRLINK_MSG_HELLO, .rnti = s_crnti};
++  nrlink_hdr_t h = {.magic = NRLINK_MAGIC, .type = NRLINK_MSG_HELLO, .flags = s_conn, .rnti = s_crnti};
 +  sendto(s_sock, &h, sizeof(h), 0, (struct sockaddr *)&s_bridge, sizeof(s_bridge));
 +}
 +
@@ -491,14 +522,37 @@
 +  int last_abs = -1;
 +  time_t last_hello = 0;
 +  dl_items_t items;
++  double rate = 0, t_dl = 0, t_tick = 0, t_w = 0; /* emulated slots/s (over >= 0.5 s); wall time of the last DL slot, of the own clock, of the rate window */
++  int w_slots = 0;
++  bool oos = false;
 +
 +  while (!oai_exit) {
 +    if (time(NULL) != last_hello) {
 +      send_hello(); /* lets the bridge learn our address and current C-RNTI */
 +      last_hello = time(NULL);
 +    }
++    struct timespec ts;
++    clock_gettime(CLOCK_MONOTONIC, &ts);
++    const double now = ts.tv_sec + ts.tv_nsec * 1e-9;
++    if (UE->synch_request.received_synch_request) { /* RRC, after RLF: find the cell again */
++      UE->synch_request.received_synch_request = 0;
++      UE->is_synchronized = 0;
++      LOG_W(NR_PHY, "nrlink: radio link failure, searching for the cell\n");
++    }
++    if (rate > 0 && last_abs >= 0 && now - t_dl > fmax(0.5, NO_DL_SLOTS / rate)) {
++      if (!oos)
++        LOG_W(NR_PHY, "nrlink: no DL for %d slots, out of coverage\n", NO_DL_SLOTS);
++      oos = true;
++      for (int n = (now - t_tick) * rate; n > 0; n--, t_tick += 1 / rate) {
++        last_abs = (last_abs + 1) % frame_slots;
++        if (UE->is_synchronized)
++          process_slot(UE, last_abs, &OOS);
++        else if (last_abs % spf == 0)
++          rrc_tick(UE, last_abs / spf);
++      }
++    }
 +    struct pollfd pfd = {.fd = s_sock, .events = POLLIN};
-+    if (poll(&pfd, 1, 500) <= 0)
++    if (poll(&pfd, 1, 5) <= 0)
 +      continue;
 +    ssize_t n = recv(s_sock, s_rx, sizeof(s_rx), 0);
 +    if (n < (ssize_t)sizeof(nrlink_hdr_t))
@@ -508,6 +562,21 @@
 +      continue;
 +    parse_dl(s_rx + sizeof(*h), h->n_items, n - sizeof(*h), &items);
 +    const int abs_slot = h->sfn * spf + h->slot;
++    if (oos) { /* back in coverage: the gNB's slot clock again */
++      LOG_W(NR_PHY, "nrlink: DL again on %d.%d\n", h->sfn, h->slot);
++      oos = false;
++      last_abs = (abs_slot - 1 + frame_slots) % frame_slots;
++      t_w = now, w_slots = 0;
++    } else if (last_abs >= 0) {
++      const int g = (abs_slot - last_abs + frame_slots) % frame_slots;
++      w_slots += g > 0 && g < 64 ? g : 0;
++      if (now - t_w >= 0.5) {
++        if (t_w > 0)
++          rate = rate ? 0.8 * rate + 0.2 * w_slots / (now - t_w) : w_slots / (now - t_w);
++        t_w = now, w_slots = 0;
++      }
++    }
++    t_dl = t_tick = now;
 +
 +    if (!UE->is_synchronized) {
 +      if (!items.ssb)
@@ -1214,3 +1283,21 @@
      if (UL_info->crc_ind.number_crcs > 0) {
        LOG_D(PHY,"UL_info->UL_info->crc_ind.number_crcs:%d CRC_IND:SFN/Slot:%d.%d\n", UL_info->crc_ind.number_crcs, UL_info->crc_ind.sfn, UL_info->crc_ind.slot);
        oai_nfapi_nr_crc_indication(&UL_info->crc_ind);
+--- a/openair3/NAS/NR_UE/nr_nas_msg.c
++++ b/openair3/NAS/NR_UE/nr_nas_msg.c
+@@ -2686,7 +2686,14 @@
+   nas->t3448 = process_gprs_timer(msg.t3448);
+   // Extract timer t3446 in seconds (optional IE)
+   nas->t3446 = process_gprs_timer(msg.t3446);
+-  LOG_E(NAS, "Received NAS Service Reject message with cause %s\n", fgmm_cause_s[msg.cause].text);
++  LOG_E(NAS, "Received NAS Service Reject message with cause %s\n", print_info(msg.cause, fgmm_cause_s, sizeofArray(fgmm_cause_s)));
++  /* nrlink: #9, #10: 5GMM-DEREGISTERED, then initial registration (24.501 5.6.1.5); as for a Registration Reject the UE
++   * terminates (it is restarted and registers anew) instead of repeating its Service Request */
++  if (msg.cause == UE_identity_cannot_be_derived_by_the_network || msg.cause == Implicitly_de_registered) {
++    nas->fiveGMM_state = FGS_DEREGISTERED;
++    nas->termination_procedure = true;
++    send_nas_detach_req(nas, false);
++  }
+ }
+ 
+ /** @brief Handle Registration Reject (8.2.7 / 5.5.1.2.5 of 3GPP TS 24.501)

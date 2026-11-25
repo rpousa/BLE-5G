@@ -10,8 +10,9 @@ sidelink window (--sl-window). Every phase is one flash with a short dark gap be
 a green flash then a blue flash. Without sidelink windows it flashes green every 0.4 s while slots flow.
 
 --sl-mode1: the gNB schedules the sidelink (NR sidelink mode 1, TS 38.321 5.22.1.1). Each in-coverage UE reports
-its sidelink buffer in its uplink (IT_SLBSR, as the SL-BSR MAC CE); at the end of every TDD period this bridge grants
-each reporting UE a slice of the sidelink window sized to its buffer (offset and length, as DCI 3_0's time resource),
+its sidelink buffer in its uplink (IT_SLBSR: the SL-BSR MAC CE, TS 38.321 6.1.3.33; IT_SLUEI: whether it relays for a
+UE out of coverage); at the end of every TDD period this bridge grants each reporting UE a slice of the sidelink window
+sized to its buffer (DCI 3_0's time gap and time resource, the fields the board's air format carries),
 and the rest of the window to the pool that UEs out of coverage use (mode 2, an exceptional pool). The window is
 only as long as the grants plus the pool, up to --sl-window ms: a period with little sidelink traffic hands the air
 back to the NR slots. The pool's size follows its measured load (the channel busy ratio the gNB board hears in it).
@@ -26,7 +27,7 @@ import time
 
 sys.path.insert(0, __import__("os").path.dirname(__file__))
 import config  # noqa: E402
-from nrlink import (SL_GRANT, SL_POOL_ID, IT_SLBSR, GREEN, BLUE, AIR_DL, AIR_POLL, AIR_UL, AIR_SLWIN, AIR_HDR, Board, Reassembler, fragments, items, MSG_HDR, NRLINK_MAGIC,  # noqa: E402
+from nrlink import (SL_GRANT, SL_POOL_ID, IT_SLBSR, IT_SLUEI, sl_bsr_parse, GREEN, BLUE, AIR_DL, AIR_POLL, AIR_UL, AIR_SLWIN, AIR_HDR, Board, Reassembler, fragments, items, MSG_HDR, NRLINK_MAGIC,  # noqa: E402
                     NRLINK_DL_SLOT, NRLINK_UL_RESULT, IT_TB, IT_ULGRANT, IT_PUSCH, OFF, telemetry)
 
 
@@ -54,7 +55,8 @@ class GnbBridge:
         self.t_tele = self.t_led = time.time()
         self.nr_t0 = None     # start of the current NR stretch (end of the last sidelink window)
         self.nr_ms = 40.0     # length of the last NR stretch, for the green flash
-        self.bsr = {}         # mode 1: ue_id -> (time, bytes, packets, flags) from its last SL-BSR
+        self.bsr = {}         # mode 1: ue_id -> (time, bytes) from its last SL-BSR MAC CE
+        self.ueinfo = {}      # mode 1: ue_id -> (time, flags) from its last sidelink UE information
         self.pool_ms = args.sl_pool_min
         self.cbr = 0.0
         self.m1 = self.new_m1()
@@ -199,10 +201,11 @@ class GnbBridge:
                     self.rnti_ue[rnti] = ue_id
                 for t, body in items(ul):
                     if t == IT_SLBSR:
-                        if len(body) >= 7:
-                            nb, npk, fl = struct.unpack_from("<IHB", body)
-                            self.bsr[ue_id] = (time.time(), nb, npk, fl)
-                            self.m1["bsr_n"] += 1
+                        self.bsr[ue_id] = (time.time(), sum(e[2] for e in sl_bsr_parse(body)))
+                        self.m1["bsr_n"] += 1
+                        continue
+                    if t == IT_SLUEI:
+                        self.ueinfo[ue_id] = (time.time(), body[0] if body else 0)
                         continue
                     if t == IT_PUSCH:
                         n = struct.unpack_from("<HBH", body)[2]
@@ -233,19 +236,16 @@ class GnbBridge:
         a, now = self.args, time.time()
         guard, t0 = a.sl_guard, 1.0                     # ms between grants; first grant 1 ms after the announcement
         want = []
-        ues = sorted(u for u, (t, nb, npk, fl) in self.bsr.items() if now - t < 0.25 and nb > 0)
+        ues = sorted(u for u, (t, nb) in self.bsr.items() if now - t < 0.25 and nb > 0)
         if ues:
             k = self.sl_rr % len(ues)
             ues = ues[k:] + ues[:k]                      # who goes first rotates
             self.sl_rr += 1
-        for u in ues:
-            _t, nb, npk, fl = self.bsr[u]
-            # 1 Mbit/s with sync, header and CRC; per packet the ramp and the receivers' host transfer (see nrlink v7)
-            need = (nb * 10 + npk * 750 + 300) / 1000
-            want.append([u, max(1.0, min(need, a.sl_window))])
-        # a relay reports (SL-BSR flag bit 0) that it carries an out-of-coverage UE: that UE can only use the pool,
-        # and alone in it, starting at random in its first half, it never makes the CBR high enough to grow it
-        ooc = any(fl & 1 for u, (t, _nb, _np, fl) in self.bsr.items() if now - t < 0.25)
+        for u in ues:      # 10 us a byte at 1 Mbit/s (the UE's buffer includes each packet's radio overhead), + 0.3 ms
+            want.append([u, max(1.0, min((self.bsr[u][1] * 10 + 300) / 1000, a.sl_window))])
+        # a relay that carries an out-of-coverage UE (IT_SLUEI bit 0): that UE can only use the pool, and alone in it,
+        # starting at random in its first half, it never makes the CBR high enough to grow it
+        ooc = any(fl & 1 for t, fl in self.ueinfo.values() if now - t < 0.25)
         pool = max(self.pool_ms, a.sl_pool_ooc) if ooc else self.pool_ms
         self.m1["ooc"] += ooc
         budget = a.sl_window - t0 - pool - guard * len(want) - 0.5
