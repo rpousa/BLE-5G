@@ -21,8 +21,9 @@ CHANGED = {
     "cover_l3b_L1_w25": ("3GPP procedures", "SIB12-style thresholds, PC5-S set-up, DHCPv4, a relay PDU session."),
     "cover_l3e_L1_w25": ("Secured relay", "PC5 security, measured SD-RSRP, QoS, Remote UE Report to the SMF."),
     "cover_m1_L1_w25": ("Sidelink mode 1", "The gNB schedules the sidelink: a slice per AGV, a pool for the remote."),
+    "cover_g3_m1_L1_w25": ("3GPP signalling, RRC re-establishment", "PC5-S with 128-NIA2/NEA2, keep-alives, PC5-RRC, SL-BSR MAC CE; RLF and RRC re-establishment instead of a UE restart."),
 }
-PHASES = [("dual_", "Two gateways · application relay · 12–13 Nov"), ("cover_l3", "Layer-3 relay · 19 Nov"),
+PHASES = [("cover_g3", "3GPP signalling, RRC re-establishment · 25 Nov"), ("dual_", "Two gateways · application relay · 12–13 Nov"), ("cover_l3", "Layer-3 relay · 19 Nov"),
           ("cover_m1", "Sidelink mode 1 · 20 Nov"), ("cover_", "Coverage by position · 13–16 Nov")]
 
 
