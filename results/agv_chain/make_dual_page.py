@@ -413,7 +413,7 @@ def main():
     js = chain[chain.index("<script>") + 8:]
     consts = "\n".join(l for l in js.splitlines() if re.match(r"const (\$|W|RACKS|ROUTE|CPV|CPN|POLE|AGV|RCOL|FLOWN) ", l))
     lib = "\n".join([
-        grab_fn(js, "function pct("), "const fmt = v => v == null ? \"–\" : v >= 1000 ? (v / 1000).toFixed(1) + \" s\" : Math.round(v) + \"\";",
+        grab_fn(js, "function pct("), "const fmt = v => v == null ? \"–\" : v >= 1000 ? (v / 1000).toFixed(1) + \" s\" : Math.round(v) + \"\";", "const fmtms = v => v != null && v < 1000 ? fmt(v) + \" ms\" : fmt(v);",
         "let COL = {};", grab_fn(js, "function readCols("), grab_fn(js, "function fit("),
         grab_fn(js, "function drawTimeline("), grab_fn(js, "function drawScatter("),
         grab_fn(js, "function lo("), grab_fn(js, "class Replay ")])
@@ -1263,7 +1263,7 @@ function renderSide2(r) {
       : role === 0 ? "its own UE (Uu), with the remote&#x27;s traffic" : role === 1 ? "its own UE (Uu)" : "PC5 to " + [r.chain[0], r.chain[1]].map(g => `${AGV[g].n} ${Math.round(100 * (cnt[g] || 0) / tot)} %`).join(", ") + " (last 60 s)";
     return `<div class="agv" style="--c:var(${RCOL[role]})"><span class="sw"></span><span class="nm">AGV ${AGV[a.i].n}</span><span class="chip ${ROLES[role]}">${isCover(r) ? ["relays", "own UE", "sidelink"][role] : RNAME[role]}</span>
       <span class="sub">${AGV[a.i].board} · <span class="ledg" style="--c:var(${RCOL[role]})"></span>LED ${LEDN[role]} · up through ${path}</span>
-      <dl>${isCover(r) ? `<div><dt>gNB signal</dt><dd>${rsrpAt(a.x, a.y).toFixed(0)} dBm</dd></div>` : `<div><dt>to pole</dt><dd>${a.d.toFixed(1)} m</dd></div>`}<div><dt>pose</dt><dd>${fmt(L.det)}</dd></div><div><dt>LiDAR</dt><dd>${fmt(L.lidar)}</dd></div><div><dt>cmd</dt><dd>${fmt(L.cmd)}</dd></div></dl></div>`;
+      <dl>${isCover(r) ? `<div><dt>gNB signal</dt><dd>${rsrpAt(a.x, a.y).toFixed(0)} dBm</dd></div>` : `<div><dt>to pole</dt><dd>${a.d.toFixed(1)} m</dd></div>`}<div><dt>pose</dt><dd>${fmtms(L.det)}</dd></div><div><dt>LiDAR</dt><dd>${fmtms(L.lidar)}</dd></div><div><dt>cmd</dt><dd>${fmtms(L.cmd)}</dd></div></dl></div>`;
   }).join("") + `<p class="hint">Measured one-way delay of each flow&#x27;s last message, in ms.</p>`;
 }
 class DualReplay extends Replay {
