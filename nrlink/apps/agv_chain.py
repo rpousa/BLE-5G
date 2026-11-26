@@ -103,13 +103,20 @@ class Fleet:
     def lag_room(self, i):
         """Platoon: an AGV with a session keeps the AGV behind it on the route within the gap plus slack. Behind = the
         nearest AGV less than half a loop back (the platoon's last AGV has none; an AGV moved by hand is off the route)."""
-        if not self.platoon or not self.wait_ok[i] or self.a[i].get("man"):
+        if not self.platoon or not self.wait_ok[i] or self.a[i].get("man") or self.across(self.a[i], back=True):
             return math.inf
-        lags = [(self.a[i]["s"] - b["s"]) % LOOP for b in self.a if b is not self.a[i] and not b.get("man")]
-        lags = [g for g in lags if 0 < g <= LOOP / 2]
-        if not lags:
-            return math.inf
-        return max(0.0, self.platoon + self.slack - min(lags))
+        return max(0.0, self.platoon + self.slack - self.gap(self.a[i], back=True))
+
+    def gap(self, a, back=False):
+        """m to the nearest AGV ahead of a on the route (back: behind it); inf if none (one moved by hand is off it)."""
+        d = [((a["s"] - b["s"]) if back else (b["s"] - a["s"])) % LOOP for b in self.a if b is not a and not b.get("man")]
+        return min((g for g in d if g > 0), default=math.inf)
+
+    def across(self, a, back=False):
+        """Is a's gap ahead (back: behind) the platoon's open end, the largest round the loop? A platoon spread out
+        under half a loop apart each time otherwise closed into a ring, each AGV waiting for the next (26 Nov)."""
+        g = self.gap(a, back)
+        return g > LOOP / 2 or g >= max(self.gap(b, back) for b in self.a if not b.get("man"))
 
     def __init__(self, rng, platoon=0.0):
         self.rng, self.platoon = rng, platoon
@@ -154,7 +161,7 @@ class Fleet:
             to_cp, cpi = min((((cs - a["s"]) % LOOP, k) for k, cs in enumerate(CPS) if (cs - a["s"]) % LOOP > 0.001))
             ahead = min(((b["s"] - a["s"]) % LOOP for b in self.a if b is not a and not b.get("man")
                          and (b["s"] - a["s"]) % LOOP > 0), default=math.inf)
-            if self.platoon and ahead < LOOP / 2:      # a follower: no stops of its own, it keeps the gap
+            if self.platoon and not self.across(a):    # a follower: no stops of its own, it keeps the gap
                 to_cp = math.inf
                 room = min(ahead - self.platoon, self.lag_room(self.a.index(a)))
                 if self.hold[self.a.index(a)] is not None:

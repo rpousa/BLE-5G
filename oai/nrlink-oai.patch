@@ -1294,7 +1294,19 @@
        oai_nfapi_nr_crc_indication(&UL_info->crc_ind);
 --- a/openair3/NAS/NR_UE/nr_nas_msg.c
 +++ b/openair3/NAS/NR_UE/nr_nas_msg.c
-@@ -2686,7 +2686,14 @@
+@@ -2681,12 +2681,25 @@
+   if (nas->fiveGMM_mode == FGS_IDLE)
+     send_nas_tun_req_action(nas, NAS_TUN_START_IDLE_LISTENER);
+   fgs_service_reject_msg_t msg = {0};
+-  decode_fgs_service_reject(&msg, buffer);
++  /* nrlink: the decoder takes the message body, after the 5GMM header (3 B; 7 B more if security protected): given
++   * the whole PDU it read the EPD (0x7e) as the cause, so #9 and #10 were never acted on */
++  const int hdr = (buffer->len > 1 && buffer->buf[1] != PLAIN_5GS_MSG ? 7 : 0) + 3;
++  if (buffer->len <= hdr)
++    return;
++  const byte_array_t body = {.buf = buffer->buf + hdr, .len = buffer->len - hdr};
++  decode_fgs_service_reject(&msg, &body);
+   // Extract timer t3448 in seconds (optional IE)
    nas->t3448 = process_gprs_timer(msg.t3448);
    // Extract timer t3446 in seconds (optional IE)
    nas->t3446 = process_gprs_timer(msg.t3446);

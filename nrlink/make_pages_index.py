@@ -7,6 +7,8 @@ Rerun it after a page changes:
 
   python3 make_pages_index.py [--dir /home/debian/BLE-5G/docs/pages] [--server http://127.0.0.1:8088]
                               [--live http://127.0.0.1:8090/] [--no-shots]
+
+The live page's card is there only with --live (the live demos were stopped on 26 Nov).
 """
 import argparse
 import datetime
@@ -72,7 +74,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dir", default="/home/debian/BLE-5G/docs/pages")
     ap.add_argument("--server", default="http://127.0.0.1:8088")
-    ap.add_argument("--live", default="http://127.0.0.1:8090/")
+    ap.add_argument("--live", default="", help="the live AGV page (e.g. http://127.0.0.1:8090/): its card and thumbnail; off since 26 Nov")
     ap.add_argument("--no-shots", action="store_true", help="keep the existing thumbnails")
     a = ap.parse_args()
 
@@ -101,7 +103,7 @@ def main():
         for f in (".jobs.json", ".shot.py"):
             os.remove(os.path.join(a.dir, "thumbs", f))
 
-    live = os.path.exists(os.path.join(a.dir, "thumbs", "agv-live-light.jpg"))
+    live = a.live and os.path.exists(os.path.join(a.dir, "thumbs", "agv-live-light.jpg"))
     cards = []
 
     def card(href, slug, title, about, meta, extra=""):
