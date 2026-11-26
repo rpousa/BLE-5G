@@ -185,6 +185,7 @@ class Fleet:
 # ------------------------------------------------------------------------------------------------ UE side controller
 class Controller:
     def __init__(self, args):
+        self.t_cmd = getattr(self, "t_cmd", {})
         import config
         import nrlink as N
         self.N, self.cfg, self.args = N, config, args
@@ -413,6 +414,7 @@ class Controller:
                 tr = time.time()
                 te = APP.unpack_from(app)[4]
                 self.st["cmd_rx"] += 1
+                self.t_cmd[agv] = tr
                 self.log("cmdrx", agv=agv, s=seq, te=te, tr=round(tr, 4))
             return
         self.hop_send(node, nxt, CHH.pack(dirn, dest) + app, dict(agv=agv, f=flow, s=seq, a=node, b=nxt))
@@ -835,6 +837,7 @@ class PerAgvUu(Controller):
             self.ues.append(dict(sock=so, addr=None, rnti=0, ul={}, cv=threading.Condition(), cov=False, phase="off",
                                  t={}, gen=0))
         self.blink_t = self.ka_t = 0.0
+        self.t_cmd = {}                                # AGV -> when its last command arrived
         self.egress = None                             # the AGV whose UE carries the fleet's traffic now
         super().__init__(args)
 
@@ -886,9 +889,12 @@ class PerAgvUu(Controller):
         if now - self.blink_t >= 0.5:
             self.blink_t = now
             for i, u in enumerate(self.ues):
-                if u["phase"] in ("up", "rlf") and now - u.get("t_msg", now) > 3:
-                    self.log("uedead", agv=i, ue=i + 1, was=u["phase"])
-                    print(f"{time.strftime('%T')} AGV {NAMES[i]}: nrUE{i + 1} silent ({u['phase']}): restarting it", flush=True)
+                # silent, or up for 15 s with no command back (the gNB released its context, unheard: it still sends)
+                deaf = u["phase"] == "up" and now - u["t"].get("up", now) > 15 and now - self.t_cmd.get(i, now) > 15
+                if u["phase"] in ("up", "rlf") and now - u.get("t_msg", now) > 3 or deaf:
+                    self.log("uedead", agv=i, ue=i + 1, was=u["phase"], **({"why": "no commands"} if deaf else {}))
+                    print(f"{time.strftime('%T')} AGV {NAMES[i]}: nrUE{i + 1} {'gets no commands' if deaf else 'silent'} ({u['phase']}): restarting it", flush=True)
+                    self.t_cmd[i] = now
                     self.uncover(i, hard=True)
                     if self.role(i) == 0:
                         self.cover(i)
@@ -2321,6 +2327,7 @@ class L3Relay:
                 agv, _f, seq, te = APP.unpack_from(body)[1:5]
                 if agv == me:
                     self.st["cmd_rx"] += 1
+                    self.t_cmd[agv] = time.time()
                     self.log("cmdrx", agv=agv, s=seq, te=te, tr=round(time.time(), 4), l3=1)
         else:
             super().on_ctl(p)

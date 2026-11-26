@@ -49,8 +49,10 @@ def emit(ev):
 
 
 def trim(now_ue):
-    while hist and hist[0].get("t", now_ue) < now_ue - KEEP and hist[0]["k"] not in ("start",):
-        hist.popleft()
+    """Drop events older than KEEP, keeping the run's start first (it used to stop trimming at it)."""
+    k = 1 if hist and hist[0]["k"] == "start" else 0
+    while len(hist) > k and hist[k].get("t", now_ue) < now_ue - KEEP:
+        del hist[k]
 
 
 def role_of(agv):

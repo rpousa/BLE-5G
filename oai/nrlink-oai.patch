@@ -75,7 +75,7 @@
    // wait for end of program
 --- a/executables/nrlink_ue.c
 +++ b/executables/nrlink_ue.c
-@@ -0,0 +1,531 @@
+@@ -0,0 +1,540 @@
 +/*
 + * nrlink UE side: L1 emulation replacing UE_thread (see nfapi/oai_integration/nrlink_proto.h).
 + *
@@ -111,7 +111,7 @@
 +
 +/* Out of coverage the bridge sends no DL slots. After NO_DL_SLOTS without one the UE's clock runs on at the measured slot
 + * rate: synchronized, each frame reports out-of-sync (N310 -> T310 -> RLF); after RLF (RRC's synch request) it searches,
-+ * ticking the RRC timers (T311). The next SSB re-syncs it, and RRC re-establishes the connection. */
++ * ticking the RRC timers (T311, in wall time). The next SSB re-syncs it, and RRC re-establishes the connection. */
 +#define NO_DL_SLOTS 40 /* the slot clock is dilated and DL comes in bursts: two frames, and at least 0.5 s */
 +static uint8_t s_conn; /* header flags bit 0: MAC connected */
 +#include "common/utils/utils.h"
@@ -431,9 +431,18 @@
 +
 +static void rrc_tick(PHY_VARS_NR_UE *UE, int frame)
 +{
-+  static int hfn; /* per frame, as nr-ue.c does: T300, T301, T304, T310, T311, T319 */
++  /* T300, T301, T304, T310, T311, T319 in 10 ms steps of wall time, not per frame: the boards carry 13-21 frames/s,
++   * so ticking per frame stretched T310 (1 s) to 5-8 s, longer than an outage. At most 1 s caught up per call. */
++  static int hfn;
++  static double t_next;
++  struct timespec ts;
++  clock_gettime(CLOCK_MONOTONIC, &ts);
++  const double now = ts.tv_sec + ts.tv_nsec * 1e-9;
 +  hfn += frame == 0;
-+  nr_ue_rrc_timer_trigger(UE->Mod_id, hfn, frame, 0);
++  if (t_next == 0 || now - t_next > 1.0)
++    t_next = now - 0.01;
++  for (; t_next <= now; t_next += 0.01)
++    nr_ue_rrc_timer_trigger(UE->Mod_id, hfn, frame, 0);
 +}
 +
 +static void process_slot(PHY_VARS_NR_UE *UE, int abs_slot, const dl_items_t *items)
