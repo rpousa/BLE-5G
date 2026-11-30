@@ -1,0 +1,16 @@
+1796048170.094324961	InitialUEMessage, Registration request
+1796048170.123002247	SACK (Ack=0, Arwnd=106496) , DownlinkNASTransport, Authentication request
+1796048170.185248159	SACK (Ack=0, Arwnd=106496) , UplinkNASTransport, Authentication response
+1796048170.191825166	SACK (Ack=1, Arwnd=106496) , DownlinkNASTransport, Security mode command
+1796048170.248797091	SACK (Ack=1, Arwnd=106496) , UplinkNASTransport
+1796048170.307494719	SACK (Ack=2, Arwnd=106496) , InitialContextSetupRequest
+1796048170.389202987	SACK (Ack=2, Arwnd=106496) , UERadioCapabilityInfoIndication
+1796048170.389246127	InitialContextSetupResponse
+1796048170.439060273	UplinkNASTransport
+1796048170.439473021	SACK (Ack=5, Arwnd=106496) , DownlinkNASTransport
+1796048170.447612680	SACK (Ack=3, Arwnd=106496) , UplinkNASTransport
+1796048170.463676520	UplinkNASTransport
+1796048170.537273080	PDUSessionResourceSetupRequest
+1796048170.569461834	SACK (Ack=4, Arwnd=106496) , PDUSessionResourceSetupResponse
+1796048170.606628621	SACK (Ack=8, Arwnd=106496) , PDUSessionResourceSetupRequest
+1796048170.658467227	SACK (Ack=5, Arwnd=106496) , PDUSessionResourceSetupResponse

@@ -22,6 +22,7 @@ IMAGE = "mcr.microsoft.com/playwright/python:v1.47.0-jammy"
 
 # Short descriptions; a page not listed here shows its title only.
 ABOUT = {
+    "subghz-link-comparison.html": "Sub-GHz radio under the 5G core: nFAPI over the radio against a native low-power network, radio rates, and the state of the NXP UBX200 boards (TX/RX blocked pending NXP docs).",
     "nrlink-two-pc-split.html": "The whole setup over two PCs: architecture, who is connected where, latency per hop, "
                                 "slot schemes, packet sequences, stress tests and the NR against Bluetooth comparison.",
     "agv-testbed.html": "LiDAR scans over NR and detections over Bluetooth at once: campaign results by load, mode, "
@@ -42,7 +43,7 @@ ABOUT = {
                                            "with RTS/CTS flow control.",
 }
 ORDER = ["nrlink-two-pc-split.html", "agv-testbed.html", "agv-relay-chain.html", "agv-dual-gateway.html", "nr-tuning.html", "factory-floor-downlink.html",
-         "mcxw72-hci-flow-control-wiring.html"]
+         "mcxw72-hci-flow-control-wiring.html", "subghz-link-comparison.html"]
 
 SHOT = r'''
 import asyncio, json, sys

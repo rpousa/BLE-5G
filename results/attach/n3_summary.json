@@ -1,0 +1,255 @@
+{
+ "rows": [
+  {
+   "t": 1796048309.1398218,
+   "dir": "UL",
+   "ip": 684,
+   "proto": "ISAKMP",
+   "info": "IKE_SA_INIT MID=00 Initiator Request",
+   "inner": "",
+   "ll": 26
+  },
+  {
+   "t": 1796048309.1559794,
+   "dir": "DL",
+   "ip": 684,
+   "proto": "ISAKMP",
+   "info": "IKE_SA_INIT MID=00 Responder Response",
+   "inner": "",
+   "ll": 26
+  },
+  {
+   "t": 1796048309.1634755,
+   "dir": "UL",
+   "ip": 200,
+   "proto": "ISAKMP",
+   "info": "IKE_AUTH MID=01 Initiator Request",
+   "inner": "",
+   "ll": 8
+  },
+  {
+   "t": 1796048309.1669626,
+   "dir": "DL",
+   "ip": 1432,
+   "proto": "ISAKMP",
+   "info": "IKE_AUTH MID=01 Responder Response",
+   "inner": "",
+   "ll": 54
+  },
+  {
+   "t": 1796048309.1675642,
+   "dir": "UL",
+   "ip": 168,
+   "proto": "ISAKMP",
+   "info": "IKE_AUTH MID=02 Initiator Request",
+   "inner": "",
+   "ll": 7
+  },
+  {
+   "t": 1796048309.1962745,
+   "dir": "DL",
+   "ip": 152,
+   "proto": "ISAKMP",
+   "info": "IKE_AUTH MID=02 Responder Response",
+   "inner": "",
+   "ll": 6
+  },
+  {
+   "t": 1796048309.1978295,
+   "dir": "UL",
+   "ip": 136,
+   "proto": "ISAKMP",
+   "info": "IKE_AUTH MID=03 Initiator Request",
+   "inner": "",
+   "ll": 6
+  },
+  {
+   "t": 1796048309.2094367,
+   "dir": "DL",
+   "ip": 136,
+   "proto": "ISAKMP",
+   "info": "IKE_AUTH MID=03 Responder Response",
+   "inner": "",
+   "ll": 6
+  },
+  {
+   "t": 1796048309.2098577,
+   "dir": "UL",
+   "ip": 168,
+   "proto": "ISAKMP",
+   "info": "IKE_AUTH MID=04 Initiator Request",
+   "inner": "",
+   "ll": 7
+  },
+  {
+   "t": 1796048309.273315,
+   "dir": "DL",
+   "ip": 104,
+   "proto": "ISAKMP",
+   "info": "IKE_AUTH MID=04 Responder Response",
+   "inner": "",
+   "ll": 5
+  },
+  {
+   "t": 1796048309.2735858,
+   "dir": "UL",
+   "ip": 136,
+   "proto": "ISAKMP",
+   "info": "IKE_AUTH MID=05 Initiator Request",
+   "inner": "",
+   "ll": 6
+  },
+  {
+   "t": 1796048309.2740524,
+   "dir": "DL",
+   "ip": 264,
+   "proto": "ISAKMP",
+   "info": "IKE_AUTH MID=05 Responder Response",
+   "inner": "",
+   "ll": 10
+  },
+  {
+   "t": 1796048309.275942,
+   "dir": "UL",
+   "ip": 120,
+   "proto": "ESP",
+   "info": "ESP (SPI=0x3bac8304)",
+   "inner": "34501 \u2192 20000 [SYN] Seq=0 Win=64710 Len=0 MSS=1438 SACK_PERM TSval=1810342054 TSecr=0 WS=128",
+   "ll": 5
+  },
+  {
+   "t": 1796048309.2759855,
+   "dir": "DL",
+   "ip": 120,
+   "proto": "ESP",
+   "info": "ESP (SPI=0x00000002)",
+   "inner": "ESP (SPI=0x3bac8304)",
+   "ll": 5
+  },
+  {
+   "t": 1796048309.2760508,
+   "dir": "UL",
+   "ip": 120,
+   "proto": "ESP",
+   "info": "ESP (SPI=0x3bac8304)",
+   "inner": "34501 \u2192 20000 [ACK] Seq=1 Ack=1 Win=64768 Len=0 TSval=1810342055 TSecr=2193597023",
+   "ll": 5
+  },
+  {
+   "t": 1796048309.276294,
+   "dir": "DL",
+   "ip": 168,
+   "proto": "ESP",
+   "info": "ESP (SPI=0x00000002)",
+   "inner": "ESP (SPI=0x3bac8304)",
+   "ll": 7
+  },
+  {
+   "t": 1796048309.2763557,
+   "dir": "UL",
+   "ip": 120,
+   "proto": "ESP",
+   "info": "ESP (SPI=0x3bac8304)",
+   "inner": "34501 \u2192 20000 [ACK] Seq=1 Ack=54 Win=64768 Len=0 TSval=1810342055 TSecr=2193597023",
+   "ll": 5
+  },
+  {
+   "t": 1796048309.2765255,
+   "dir": "UL",
+   "ip": 136,
+   "proto": "ESP",
+   "info": "ESP (SPI=0x3bac8304)",
+   "inner": "34501 \u2192 20000 [PSH, ACK] Seq=1 Ack=54 Win=64768 Len=12 TSval=1810342055 TSecr=2193597023",
+   "ll": 6
+  },
+  {
+   "t": 1796048309.2765548,
+   "dir": "DL",
+   "ip": 120,
+   "proto": "ESP",
+   "info": "ESP (SPI=0x00000002)",
+   "inner": "SACK (Ack=4, Arwnd=106496) , UplinkNASTransport",
+   "ll": 5
+  },
+  {
+   "t": 1796048309.276667,
+   "dir": "UL",
+   "ip": 168,
+   "proto": "ESP",
+   "info": "ESP (SPI=0x3bac8304)",
+   "inner": "34501 \u2192 20000 [PSH, ACK] Seq=13 Ack=54 Win=64768 Len=56 TSval=1810342055 TSecr=2193597023",
+   "ll": 7
+  },
+  {
+   "t": 1796048309.276692,
+   "dir": "DL",
+   "ip": 120,
+   "proto": "ESP",
+   "info": "ESP (SPI=0x00000002)",
+   "inner": "SACK (Ack=6, Arwnd=106496) , DownlinkNASTransport",
+   "ll": 5
+  },
+  {
+   "t": 1796048309.2772815,
+   "dir": "DL",
+   "ip": 152,
+   "proto": "ESP",
+   "info": "ESP (SPI=0x00000002)",
+   "inner": "ESP (SPI=0x3bac8304)",
+   "ll": 6
+  },
+  {
+   "t": 1796048309.3199885,
+   "dir": "UL",
+   "ip": 120,
+   "proto": "ESP",
+   "info": "ESP (SPI=0x3bac8304)",
+   "inner": "34501 \u2192 20000 [ACK] Seq=69 Ack=96 Win=64768 Len=0 TSval=1810342099 TSecr=2193597024",
+   "ll": 5
+  },
+  {
+   "t": 1796048309.3584323,
+   "dir": "DL",
+   "ip": 472,
+   "proto": "ISAKMP",
+   "info": "CREATE_CHILD_SA MID=00 Responder Request",
+   "inner": "",
+   "ll": 18
+  },
+  {
+   "t": 1796048309.358753,
+   "dir": "UL",
+   "ip": 456,
+   "proto": "ISAKMP",
+   "info": "CREATE_CHILD_SA MID=00 Initiator Response",
+   "inner": "",
+   "ll": 18
+  },
+  {
+   "t": 1796048309.3594072,
+   "dir": "DL",
+   "ip": 216,
+   "proto": "ESP",
+   "info": "ESP (SPI=0x00000002)",
+   "inner": "ESP (SPI=0x3bac8304)",
+   "ll": 9
+  },
+  {
+   "t": 1796048309.3594728,
+   "dir": "UL",
+   "ip": 120,
+   "proto": "ESP",
+   "info": "ESP (SPI=0x3bac8304)",
+   "inner": "34501 \u2192 20000 [ACK] Seq=69 Ack=199 Win=64768 Len=0 TSval=1810342138 TSecr=2193597106",
+   "ll": 5
+  }
+ ],
+ "tot": {
+  "ip": 6992,
+  "l2cap": 162,
+  "ll_pdus": 278,
+  "ll_frame": 2780,
+  "empty": 2780
+ },
+ "dur": 0.21967267990112305
+}

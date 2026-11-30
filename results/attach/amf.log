@@ -1,0 +1,51 @@
+2026-11-30T14:16:10.094579263Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:2(3GPP)][ran_addr:192.168.70.140:43558] [0mNew RanUe [RanUeNgapID:1][AmfUeNgapID:2]
+2026-11-30T14:16:10.094616839Z[36m [INFO][AMF][Ngap][ran_addr:192.168.70.140:43558] [0m5GSMobileIdentity ["SUCI":"suci-0-208-95-0000-0-0-0000000036", err: <nil>]
+2026-11-30T14:16:10.094646267Z[36m [INFO][AMF][CTX] [0mNew AmfUe [supi:][guti:20895cafe0000000002]
+2026-11-30T14:16:10.094685802Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [Deregistered] to [Deregistered]
+2026-11-30T14:16:10.094697384Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:] [0mHandle Registration Request
+2026-11-30T14:16:10.094709146Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:] [0mRegistrationType: Initial Registration
+2026-11-30T14:16:10.094721052Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:] [0mMobileIdentity5GS: SUCI[suci-0-208-95-0000-0-0-0000000036]
+2026-11-30T14:16:10.094740180Z[36m [INFO][AMF][Gmm] [0mHandle event[Start Authentication], transition from [Deregistered] to [Authentication]
+2026-11-30T14:16:10.094751599Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:] [0mAuthentication procedure
+2026-11-30T14:16:10.122912996Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:] [0mSend Authentication Request
+2026-11-30T14:16:10.122958713Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:2(3GPP)][ran_addr:192.168.70.140:43558] [0mSend Downlink Nas Transport
+2026-11-30T14:16:10.123042792Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:] [0mStart T3560 timer
+2026-11-30T14:16:10.185507753Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [Authentication] to [Authentication]
+2026-11-30T14:16:10.185528683Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:] [0mHandle Authentication Response
+2026-11-30T14:16:10.185540791Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:] [0mStop T3560 timer
+2026-11-30T14:16:10.191723507Z[36m [INFO][AMF][Gmm] [0mHandle event[Authentication Success], transition from [Authentication] to [SecurityMode]
+2026-11-30T14:16:10.191756404Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mSend Security Mode Command
+2026-11-30T14:16:10.191776124Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:2(3GPP)][ran_addr:192.168.70.140:43558] [0mSend Downlink Nas Transport
+2026-11-30T14:16:10.191883418Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mStart T3560 timer
+2026-11-30T14:16:10.248986978Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [SecurityMode] to [SecurityMode]
+2026-11-30T14:16:10.249021745Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mHandle Security Mode Complete
+2026-11-30T14:16:10.249034209Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mStop T3560 timer
+2026-11-30T14:16:10.249089657Z[36m [INFO][AMF][Gmm] [0mHandle event[SecurityMode Success], transition from [SecurityMode] to [ContextSetup]
+2026-11-30T14:16:10.249107393Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mHandle InitialRegistration
+2026-11-30T14:16:10.307267086Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mSend Registration Accept
+2026-11-30T14:16:10.307313702Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:2(3GPP)][ran_addr:192.168.70.140:43558] [0mSend Initial Context Setup Request
+2026-11-30T14:16:10.307616889Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mStart T3550 timer
+2026-11-30T14:16:10.439314308Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [ContextSetup] to [ContextSetup]
+2026-11-30T14:16:10.439332836Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mHandle Registration Complete
+2026-11-30T14:16:10.439342352Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mStop T3550 timer
+2026-11-30T14:16:10.439416468Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mSend Configuration Update Command
+2026-11-30T14:16:10.439430930Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:2(3GPP)][ran_addr:192.168.70.140:43558] [0mSend Downlink Nas Transport
+2026-11-30T14:16:10.439508218Z[36m [INFO][AMF][Gmm] [0mHandle event[ContextSetup Success], transition from [ContextSetup] to [Registered]
+2026-11-30T14:16:10.448104267Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [Registered] to [Registered]
+2026-11-30T14:16:10.448123333Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mHandle UL NAS Transport
+2026-11-30T14:16:10.448134081Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mTransport 5GSM Message to SMF
+2026-11-30T14:16:10.448149149Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mSelect SMF [snssai: {Sst:1 Sd:010203}, dnn: internet]
+2026-11-30T14:16:10.454722790Z[33m [WARN][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mnsiInformation is still nil, use default NRF[http://nrf.free5gc.org:8000]
+2026-11-30T14:16:10.522830511Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mcreate smContext[pduSessionID: 1] Success
+2026-11-30T14:16:10.522990823Z[36m [INFO][AMF][Gmm] [0mHandle event[Gmm Message], transition from [Registered] to [Registered]
+2026-11-30T14:16:10.523099201Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mHandle UL NAS Transport
+2026-11-30T14:16:10.523149992Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mTransport 5GSM Message to SMF
+2026-11-30T14:16:10.523206851Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mSelect SMF [snssai: {Sst:1 Sd:010203}, dnn: relay]
+2026-11-30T14:16:10.529732619Z[33m [WARN][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mnsiInformation is still nil, use default NRF[http://nrf.free5gc.org:8000]
+2026-11-30T14:16:10.537136368Z[36m [INFO][AMF][Producer] [0mHandle N1N2 Message Transfer Request
+2026-11-30T14:16:10.537167644Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:2(3GPP)][ran_addr:192.168.70.140:43558] [0mSend PDU Session Resource Setup Request
+2026-11-30T14:16:10.537354253Z[36m [INFO][AMF][GIN] [0m| 200 |  192.168.70.134 | POST    | /namf-comm/v1/ue-contexts/imsi-208950000000036/n1-n2-messages |  |
+2026-11-30T14:16:10.599715548Z[36m [INFO][AMF][Gmm][amf_ue_ngap_id:RU:1,AU:2(3GPP)][supi:SUPI:imsi-208950000000036] [0mcreate smContext[pduSessionID: 2] Success
+2026-11-30T14:16:10.606541335Z[36m [INFO][AMF][Producer] [0mHandle N1N2 Message Transfer Request
+2026-11-30T14:16:10.606574697Z[36m [INFO][AMF][Ngap][amf_ue_ngap_id:RU:1,AU:2(3GPP)][ran_addr:192.168.70.140:43558] [0mSend PDU Session Resource Setup Request
+2026-11-30T14:16:10.606714360Z[36m [INFO][AMF][GIN] [0m| 200 |  192.168.70.134 | POST    | /namf-comm/v1/ue-contexts/imsi-208950000000036/n1-n2-messages |  |

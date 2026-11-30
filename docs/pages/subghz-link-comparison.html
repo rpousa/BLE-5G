@@ -1,0 +1,391 @@
+<title>Sub-GHz Link Comparison</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a comparison for the group, ComNets house style
+   IDEA a lab bench report: two ways to put a sub-GHz radio under the 5G core, with the hardware status
+   PICTURE log-scale air data rate per radio, measured throughput marked on it; slot-rate chart for approach A
+   COLOUR ComNets navy/blue on white and --bg-alt, magenta = the UBX200 row, status colours only for status
+   TYPE Space Grotesk titles and figures, IBM Plex Sans text, IBM Plex Mono numbers
+   LAYOUT top bar with logo + centered tabs; finding, figures, main chart; phone: one column, tabs scroll */
+:root{color-scheme:light dark;
+--navy:light-dark(#022E57,#E6EEF5);--blue:light-dark(#2C93CC,#5BB4E6);--blue-deep:light-dark(#0D659E,#83CFED);--blue-light:light-dark(#83CFED,#2C6E96);--magenta:light-dark(#E20073,#FF4FA3);
+--bg:light-dark(#FFFFFF,#0F1D2B);--bg-alt:light-dark(#EBF2F6,#0A1520);--text:light-dark(#022E57,#E6EEF5);--muted:light-dark(#587590,#9DB3C7);--border:light-dark(#D5E0E8,#24384B);--tag:light-dark(#D9E7F0,#1A2D40);
+--ok:light-dark(#1E8E5A,#3FBF82);--warn:light-dark(#B7791F,#E0A646);--error:light-dark(#C62828,#EF6A6A);--idle:#8FA3B5}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg-alt);color:var(--text);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;font-weight:600;margin:0;line-height:1.15;letter-spacing:-.01em}
+h1{font-size:clamp(26px,3.2vw,34px)}h2{font-size:19px}h3{font-size:16px}
+.mono,td.n{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;min-height:72px;padding:8px max(24px,env(safe-area-inset-right,0px)) 8px max(24px,env(safe-area-inset-left,0px))}
+.brand{display:flex;align-items:center;gap:14px}.brand img{height:48px;width:auto;padding:4px 0}
+:root[data-theme=dark] .brand img{background:#fff;border-radius:3px;padding:4px 6px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .brand img{background:#fff;border-radius:3px;padding:4px 6px}}
+.brand .div{width:1px;height:32px;background:var(--border)}.brand b{font-family:"Space Grotesk";font-weight:600;font-size:17px}
+.tabs{display:flex;gap:2px;background:var(--tag);padding:4px;border-radius:8px}
+.tabs a{display:flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:6px;color:var(--text);text-decoration:none;font-weight:500;white-space:nowrap;border:1px solid transparent;transition:background .15s ease-out}
+.tabs a svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.tabs a[aria-current=page]{background:var(--bg);border-color:var(--border);font-weight:600}
+.tabs a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.status{justify-self:end;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:7px;background:var(--tag);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600;white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--ok)}.chip.w i{background:var(--warn)}.chip.e i{background:var(--error)}
+main{max-width:1440px;margin:0 auto;padding:24px max(24px,env(safe-area-inset-right,0px)) 48px max(24px,env(safe-area-inset-left,0px));display:grid;gap:24px}
+section[hidden]{display:none}
+.view{display:grid;gap:24px}
+.lead{max-width:72ch;color:var(--muted);font-size:16px;margin:8px 0 0}
+.lead b{color:var(--text);font-weight:600}
+.panel{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:24px;display:grid;gap:14px;align-content:start}
+.panel .hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
+.label{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:16px}
+.tile{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:18px 20px;display:grid;gap:4px}
+.tile .v{font-family:"Space Grotesk";font-weight:600;font-size:clamp(30px,3.4vw,42px);line-height:1.05}
+.tile .v small{font-family:"IBM Plex Sans";font-size:15px;color:var(--muted);font-weight:500;margin-left:4px}
+.tile .s{font-size:13px;color:var(--muted)}
+.tile.hl{border-color:var(--magenta)}.tile.hl .v{color:var(--magenta)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
+.fig{position:relative;min-height:380px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.short{min-height:300px}
+svg text{font-family:"IBM Plex Sans";font-size:13px;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .tk{font-family:"IBM Plex Mono"}svg .nm{fill:var(--text);font-weight:600}svg .ax{fill:var(--text);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.sw{display:inline-block;width:22px;height:10px;border-radius:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:bottom}
+td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr:hover{background:var(--bg-alt)}
+td.n{text-align:right;white-space:nowrap}
+td:first-child{font-weight:600}
+tr.hl td:first-child{color:var(--magenta)}
+.tag{display:inline-block;background:var(--tag);color:var(--blue-deep);border-radius:999px;padding:1px 9px;font-size:13px;font-weight:600;white-space:nowrap}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--error);font-weight:600}.wn{color:var(--warn);font-weight:600}
+.banner{background:var(--bg);border:1px solid var(--warn);border-radius:4px;padding:16px 20px;display:grid;gap:6px}
+.banner .lab{display:inline-flex;align-self:start;justify-self:start;gap:6px;align-items:center;background:var(--warn);color:#fff;font-size:12px;font-weight:600;border-radius:2px;padding:2px 8px;letter-spacing:.06em;text-transform:uppercase}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.cols ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.note{font-size:13px;color:var(--muted)}
+code{font-family:"IBM Plex Mono",monospace;font-size:13px;background:var(--tag);padding:1px 5px;border-radius:2px;overflow-wrap:anywhere}
+footer{max-width:1440px;margin:0 auto;padding:0 24px 32px;color:var(--muted);font-size:13px}
+.seg{display:inline-flex;gap:2px;background:var(--tag);padding:3px;border-radius:6px}
+.seg button{font:inherit;font-size:14px;height:36px;padding:0 12px;border:1px solid transparent;border-radius:4px;background:none;color:var(--text);cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--bg);border-color:var(--border);font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.ohrow{display:grid;grid-template-columns:minmax(9em,13em) minmax(0,1fr) 7.5em;gap:6px 14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}
+.ohrow .nm{font-weight:600;font-size:14px}.ohrow .nm small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.ohbar{display:flex;height:24px;border-radius:2px;overflow:hidden;background:var(--bg-alt)}
+.ohbar i{display:block;height:100%;min-width:0}
+.ohrow .val{text-align:right;font-family:"IBM Plex Mono";font-size:13px;white-space:nowrap}
+.ohrow .val b{font-family:"Space Grotesk";font-size:18px;display:block}
+.est .nm::after{content:" · estimate";color:var(--muted);font-weight:400;font-size:12px}
+.ladder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.ladder ol{margin:0;padding-left:22px;display:grid;gap:3px;font-size:14px}
+.ladder li span{font-family:"IBM Plex Mono";font-size:12px;color:var(--muted);margin-right:6px}
+.ladder li.ul{color:var(--blue-deep)}
+.ladder h3{margin-bottom:8px}
+@media(max-width:600px){.ohrow{grid-template-columns:minmax(0,1fr) auto}.ohrow .ohbar{grid-column:1/-1;grid-row:2}.ladder{grid-template-columns:minmax(0,1fr)}}
+.lad{font-size:13px}.lad td,.lad th{padding:4px 6px}.lad td:first-child{font-weight:400;font-family:"IBM Plex Mono";text-align:right;color:var(--muted)}.lad td.n{font-family:"IBM Plex Mono"}.lad tr.u td:nth-child(3){color:var(--blue-deep)}
+@media(max-width:900px){.grid2,.cols{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:1fr auto}.tabs{grid-column:1/-1;grid-row:2;overflow-x:auto;justify-self:stretch}.status{grid-row:1;grid-column:2}}
+@media(max-width:600px){.brand img{height:36px}.brand b,.brand .div{display:none}.status .chip:not(:first-child){display:none}.tabs a{padding:0 10px}main{padding-inline:16px}.panel{padding:16px}table{font-size:13px}th,td{padding:7px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--border)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--muted);font-weight:500;text-align:left}.stack td:first-child{display:block;text-align:left}.stack td:first-child::before{content:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="brand"><img src="data:image/png;base64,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" alt="Deterministic Communication Research Group"><span class="div"></span><b>Sub-GHz links</b></div>
+  <nav class="tabs" aria-label="Views">
+    <a href="#overview" data-t="overview"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-8M22 19H2"/></svg>Overview</a>
+    <a href="#protocols" data-t="protocols"><svg viewBox="0 0 24 24"><path d="M3 6h12M3 12h18M3 18h8M18 3l3 3-3 3M14 15l-3 3 3 3"/></svg>Protocols</a>
+    <a href="#approaches" data-t="approaches"><svg viewBox="0 0 24 24"><path d="M6 3v18M18 3v18M6 8h12M6 16h12"/></svg>Approaches</a>
+    <a href="#radios" data-t="radios"><svg viewBox="0 0 24 24"><path d="M12 13v8M8 21h8M5 9a7 7 0 0 1 14 0M8.5 10a3.5 3.5 0 0 1 7 0"/></svg>Radios</a>
+    <a href="#ubx200" data-t="ubx200"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/></svg>UBX200</a>
+  </nav>
+  <div class="status"><span class="chip"><i></i>Measured + estimates</span><span class="chip e"><i></i>UBX200 TX/RX blocked</span></div>
+</header>
+
+<main>
+<section class="view" id="v-overview">
+  <div>
+    <h1>The UBX200 is fast enough for both approaches, but its transmit and receive don't work yet</h1>
+    <p class="lead">Two ways to put a sub-GHz radio under the 5G core: <b>A</b> carries the per-slot nFAPI exchange over the radio, as nrlink does over GenFSK today; <b>B</b> runs the radio's own low-power network and interworks it with the core, as the Bluetooth non-3GPP path does. Every link pays heavily in signalling before and around the data: see Protocols. The NXP OM-UBX200-001 boards on the two FRDM-MCXN947 boards connect and configure, but every transmit or receive stays busy and nothing arrives.</p>
+  </div>
+  <div class="tiles">
+    <div class="tile"><span class="label">GenFSK nrlink, measured</span><span class="v">240<small>slots/s</small></span><span class="s">1 Mbit/s air · NR 40 up / 80 down kbit/s</span></div>
+    <div class="tile hl"><span class="label">UBX200 Wi-SUN 4b, estimate</span><span class="v">40–65<small>slots/s</small></span><span class="s">200 kbit/s air (Wi-SUN FSK) · not measured</span></div>
+    <div class="tile"><span class="label">LoRa SF7, estimate</span><span class="v">2–10<small>slots/s</small></span><span class="s">5.5–22 kbit/s air · ruled out for A</span></div>
+    <div class="tile"><span class="label">UBX200 lowest power</span><span class="v">195<small>step</small></span><span class="s">accepted range 195–255 of 0–255</span></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="hd"><h2>Air data rate per radio, with measured user throughput</h2><span class="note">log scale</span></div>
+      <div class="fig" id="f-rate"></div>
+      <div class="legend"><span><i class="sw" style="background:var(--blue)"></i>PHY data rate (spec)</span><span><i class="sw" style="background:var(--magenta)"></i>UBX200 (our boards)</span><span><i class="sw" style="background:var(--navy);width:10px;border-radius:50%"></i>measured downlink user throughput</span></div>
+    </div>
+    <div class="panel">
+      <div class="hd"><h2>Where each piece stands</h2></div>
+      <div class="scroll"><table>
+        <thead><tr><th>Piece</th><th>State</th></tr></thead>
+        <tbody>
+          <tr><td>GenFSK nrlink (A, 2.4 GHz)</td><td><span class="ok">Running</span> since 30 Oct</td></tr>
+          <tr><td>Bluetooth LE N3IWF path (B-like)</td><td><span class="ok">Running</span> since 5 Nov</td></tr>
+          <tr><td>UBX200 host modem <code>ubxlink</code></td><td><span class="ok">On both boards</span>: connect, mode, TX frequency, payload, power</td></tr>
+          <tr class="hl"><td>UBX200 TX / RX</td><td><span class="bad">Blocked</span>: every trigger stays busy; needs NXP's fw 1.0 command reference</td></tr>
+          <tr><td>LoRa</td><td><span class="wn">Parked</span>: no LoRa radio on these boards</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-protocols" hidden>
+  <div>
+    <h1>Every link spends more air on signalling and framing than on a small packet's data</h1>
+    <p class="lead">Measured on 30 Nov: one NR attach moved 14.5 kB over the boards to deliver about 1.2 kB of RRC and NAS messages. Registering a UE through the N3IWF over Bluetooth took 27 IP packets (7.0 kB) in 344 link-layer data packets and 1.3 s, against 0.22 s for the same exchange on the LAN. After that, a 56 B packet still costs about 200 B on air over NR and about 280 B over Bluetooth.</p>
+  </div>
+  <div class="panel">
+    <div class="hd"><h2>Measured attach: where the bytes went</h2><span class="note">30 Nov 2026 · <code>results/attach/</code></span></div>
+    <div class="tiles">
+      <div class="tile"><span class="label">NR attach over the boards</span><span class="v">24<small>messages</small></span><span class="s">PRACH to 2nd PDU session: 0.63 s · 173 slots on air</span></div>
+      <div class="tile"><span class="label">NR bytes on air</span><span class="v">14.5<small>kB</small></span><span class="s">for ≈ 1.2 kB of RRC + NAS (8 %)</span></div>
+      <div class="tile"><span class="label">N3IWF registration</span><span class="v">27<small>IP packets</small></span><span class="s">IKE_SA_INIT to PDU session, plus 8 link set-up messages</span></div>
+      <div class="tile"><span class="label">Same over Bluetooth LE</span><span class="v">344<small>LL packets</small></span><span class="s">316 data + 28 L2CAP credits · 1.30 s (LAN: 0.22 s)</span></div>
+    </div>
+    <div id="meas"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--magenta)"></i>RRC / NAS content</span><span><i class="sw" style="background:var(--blue)"></i>transport-block headers + padding · TCP/IP + ESP</span><span><i class="sw" style="background:var(--navy)"></i>scheduling + system info (DCI, grants, HARQ, SSB, SIB1) · IKE + EAP-5G</span><span><i class="sw" style="background:var(--blue-light)"></i>nFAPI message + air headers · L2CAP headers + credit packets</span><span><i class="sw" style="background:var(--idle)"></i>polls</span><span><i class="sw" style="background:var(--muted)"></i>radio framing: sync, length, CRC · L2CAP + link-layer framing</span></div>
+    <p class="note" style="margin:0">NR: every air frame logged by <code>gnb_bridge.py --trace</code> during nrUE1's attach (one UE polled), split by nFAPI item. RRC and NAS sizes come from the VNF and nrUE logs. 66 PUSCHs were sent for 12 uplink messages: with uplink pre-grants (<code>ulsch_max_frame_inactivity 0</code>) the UE is granted every period and fills the grant with padding. Even with no UE attached, the cell's SSB, SIB1 and polls take 2.9 kB/s. Bluetooth: n3iwue2 on the UE PC over the AGV C board (hci_bb v8) to the core PC's adapter, captured with btmon on both ends, on the core's Bluetooth tun and at the N3IWF. Every IP packet is cut into 23 B L2CAP K-frames (4 B header each, 2 B SDU length on the first), one 27 B link-layer packet each; the peer returned 28 credit packets. Link-layer framing (10 B per packet) is computed. Empty link-layer packets and LL control PDUs never cross HCI, so they are not counted: without a radio sniffer the Bluetooth bar is a lower bound. The same 27 IP packets took 0.22 s on the LAN (docker n3iwue).</p>
+  </div>
+  <div class="panel">
+    <div class="hd"><h2>Bytes on air to carry one uplink IP packet</h2>
+      <div class="seg" role="group" aria-label="User packet size" id="psize"><button data-v="20">20 B</button><button data-v="56" aria-pressed="true">56 B</button><button data-v="500">500 B</button></div></div>
+    <div id="oh"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--magenta)"></i>user data</span><span><i class="sw" style="background:var(--navy)"></i>IPsec + GRE + outer IP (N3IWF tunnel)</span><span><i class="sw" style="background:var(--blue)"></i>layer-2 headers</span><span><i class="sw" style="background:var(--blue-light)"></i>radio framing: preamble, sync, CRC, nFAPI / air headers</span><span><i class="sw" style="background:var(--idle)"></i>control frames: polls, empty / ack frames</span></div>
+    <p class="note" style="margin:0">Right column: share of air bytes that is user data, and air time at the PHY rate. nrlink rows use the real frame layout (<code>nrlink.c</code>, <code>nrlink.py</code>, <code>nrlink-oai.patch</code>): GenFSK 9 B per frame, air header 7 B, nFAPI message header 10 B, 3 B per item, DCI and UL-grant items in the D slot, a poll to each of the two UEs and the idle UE's empty reply in the U slot. Transport-block padding is not counted. Bluetooth: about 80 B tunnel overhead (measured, section 7 of RESULTS); as captured on 30 Nov, each IP packet is cut into 23 B L2CAP K-frames with a 4 B header (2 B SDU length on the first), one 27 B link-layer packet each with 10 B framing, each answered by an empty packet. Wi-SUN, W-MBus and LoRaWAN rows are from their frame formats, not measured.</p>
+  </div>
+  <div class="panel">
+    <div class="hd"><h2>Slot schemes: who may send when, first 200 ms</h2><span class="note">time to scale</span></div>
+    <div class="fig short" id="f-tl"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--blue)"></i>D slot: gNB broadcast</span><span><i class="sw" style="background:var(--blue-light)"></i>U slot: poll + reply per UE</span><span><i class="sw" style="background:var(--navy)"></i>Bluetooth connection event</span><span><i class="sw" style="border:2px dashed var(--magenta)"></i>UBX200 approach A, estimate</span><span><i class="sw" style="border:2px dashed var(--muted)"></i>W-MBus meter frame + reply window, estimate</span></div>
+  </div>
+  <div class="panel">
+    <div class="hd"><h2>Clear to send: what lets a node transmit, and the wait it costs</h2></div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Link</th><th>Who grants the turn</th><th>Uplink wait</th><th>Measured</th></tr></thead>
+      <tbody>
+        <tr><td>NR over GenFSK</td><td data-l="Grant">The gNB grants each uplink in a DCI; the bridge then polls each UE board in the U slot. The poll is the clear-to-send</td><td data-l="Wait">Next U slot: up to one TDD period (7 D + S + 2 U ≈ 40 ms)</td><td data-l="Measured">56 B RTT 96–114 ms with pre-grants; 480–500 ms before, with a scheduling request round</td></tr>
+        <tr><td>Bluetooth LE</td><td data-l="Grant">The central opens a connection event each interval; the other side may only answer its packets</td><td data-l="Wait">Next event: up to 15 / 18.75 ms</td><td data-l="Measured">Idle RTT 62–94 ms</td></tr>
+        <tr class="hl"><td>UBX200 approach A</td><td data-l="Grant">As NR over GenFSK, plus three SPI commands per frame (payload, trigger, notification)</td><td data-l="Wait">One TDD period ≈ 150–200 ms (estimate)</td><td data-l="Measured">not yet</td></tr>
+        <tr class="hl"><td>UBX200 approach B, Wi-SUN</td><td data-l="Grant">Nobody: CSMA-CA on the receiver's current hopping channel, acknowledged</td><td data-l="Wait">Back-off plus the receiver's dwell, ms to tens of ms (estimate)</td><td data-l="Measured">not yet</td></tr>
+        <tr class="hl"><td>UBX200 W-MBus</td><td data-l="Grant">Nobody: the meter sends when it likes; the gateway may answer only in a short window after a meter frame</td><td data-l="Wait">Uplink none; downlink waits for the meter's next frame (seconds to minutes)</td><td data-l="Measured">not yet</td></tr>
+        <tr><td>LoRaWAN class A</td><td data-l="Grant">Nobody (ALOHA); downlink only 1 s or 2 s after an uplink</td><td data-l="Wait">1 % duty cycle: after a 128 ms frame, about 12.7 s of silence</td><td data-l="Measured">no hardware</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="panel">
+    <div class="hd"><h2>Messages exchanged before the first user byte</h2><span class="note">NR and N3IWF measured 30 Nov; HARQ, RLC, TCP-only and link-layer acks not counted</span></div>
+    <div id="reg"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--blue-light)"></i>link / random access</span><span><i class="sw" style="background:var(--navy)"></i>authentication + security</span><span><i class="sw" style="background:var(--idle)"></i>tunnel / route setup</span><span><i class="sw" style="background:var(--blue)"></i>registration + PDU session</span></div>
+  </div>
+  <div class="panel ladder">
+    <div><h3>NR over GenFSK, measured: 24 messages in 631 ms</h3><div class="scroll"><table class="lad"><thead><tr><th style="text-align:right">ms</th><th></th><th>Message</th><th style="text-align:right">Bytes</th></tr></thead><tbody id="lad-nr"></tbody></table></div>
+      <p class="note">Bytes are the RRC message, or the NAS message carried in it, as logged. Each uplink message after Msg1 needs a DCI grant in a D slot and a poll in a U slot. On the UBX200 (approach A) the same ladder would run about five times slower.</p></div>
+    <div><h3>Bluetooth + N3IWF, measured: 8 link messages, then 27 IP packets in 1.30 s</h3><div class="scroll"><table class="lad"><thead><tr><th style="text-align:right">ms</th><th></th><th>Packet</th><th style="text-align:right">IP B</th><th style="text-align:right">LL</th><th style="text-align:right">LAN ms</th></tr></thead><tbody id="lad-n3"></tbody></table></div>
+      <p class="note">ms over Bluetooth, from the first IKE packet, at the core's tun. LL = link-layer data packets (23 B K-frames). LAN ms = the same exchange from the docker n3iwue. The first connection attempt was dropped after 250 ms and retried after 2 s, so scan to PDU session took 9.2 s. The UE board's HCI ran at 115200 baud on its USB serial port (hci_bb v8, no Pico): a 684 B packet spends about 60 ms on that wire, part of the uplink waits. With Wi-SUN (approach B) the node first needs about 26 more frames to join the Wi-SUN network: PAN discovery (4), EAP-TLS with certificates and key handshakes (about 16), RPL routing (4), DHCPv6 (2).</p></div>
+  </div>
+</section>
+
+<section class="view" id="v-approaches" hidden>
+  <div>
+    <h1>Approach A shows the 5G stack on any radio; B uses the radio the way it is meant to be used</h1>
+    <p class="lead">Both need a radio with working TX and RX. At the UBX200's 200 kbit/s both become practical, where at LoRa rates A did not.</p>
+  </div>
+  <div class="panel">
+    <div class="scroll"><table class="stack">
+      <thead><tr><th></th><th>A · nFAPI exchange over the radio</th><th>B · native low-power network, interworked</th></tr></thead>
+      <tbody>
+        <tr><td>What crosses the air</td><td data-l="A">Each slot's MIB, DCIs and transport blocks down; PUSCH / PUCCH / PRACH up, per UE poll</td><td data-l="B">The radio's own frames: Wi-SUN (IPv6 / 6LoWPAN) or Wireless M-Bus telegrams</td></tr>
+        <tr><td>Timing</td><td data-l="A">A slot lasts one over-the-air exchange; RAN timers follow the slot clock</td><td data-l="B">Real time; the radio's own MAC timing</td></tr>
+        <tr><td>Into the 5G core</td><td data-l="A">Unchanged OAI gNB / nrUE over N2/N3, as nrlink today</td><td data-l="B">Wi-SUN: IP link, <code>n3iwue</code> → N3IWF as on Bluetooth. W-MBus: gateway as proxy UE, or NEF/AF</td></tr>
+        <tr><td>Expected on UBX200</td><td data-l="A">≈ 40–65 slots/s (Wi-SUN 4b), user rate about ⅕ of GenFSK</td><td data-l="B">Wi-SUN 4b 200 kbit/s air, IPsec overhead as on Bluetooth</td></tr>
+        <tr><td>Main risk</td><td data-l="A">Core timers run in wall time: registration takes ~5× longer than on GenFSK, near the AMF's retransmission limits</td><td data-l="B">Wi-SUN frames up to 2047 B; IKE / EAP-5G over a 200 kbit/s shared channel</td></tr>
+        <tr><td>EU 868 MHz rules</td><td data-l="A">Per-slot traffic exceeds 1 % duty cycle; the 10 % sub-band (869.40–869.65 MHz) is 250 kHz wide, so only narrow modes</td><td data-l="B">Fits duty-cycle limits for bursty traffic</td></tr>
+        <tr><td>Shows</td><td data-l="A">The 5G stack runs unchanged on a sub-GHz radio</td><td data-l="B">A real LPWAN beside NR and Bluetooth under one core</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="hd"><h2>Approach A: slot rate by radio</h2><span class="note">log scale</span></div>
+      <div class="fig short" id="f-slot"></div>
+      <div class="legend"><span><i class="sw" style="background:var(--blue)"></i>measured</span><span><i class="sw" style="border:2px dashed var(--magenta)"></i>estimate, UBX200</span><span><i class="sw" style="border:2px dashed var(--muted)"></i>estimate, other</span><span><i class="sw" style="border-top:2px dotted var(--navy);height:0;border-radius:0"></i>real NR, 30 kHz SCS</span></div>
+    </div>
+    <div class="panel">
+      <div class="hd"><h2>How the estimates are made</h2></div>
+      <p style="margin:0">The slot rate scales with the time of one over-the-air exchange. The tuned GenFSK link reaches 240 slots/s at 1 Mbit/s; at 200 kbit/s the same frames take five times as long, giving about 48 slots/s, before the UBX's SPI command overhead, which is not yet known.</p>
+      <p style="margin:0">LoRa frames carry a fixed preamble and header of tens of milliseconds even at SF7, so its slot rate falls faster than its bit rate.</p>
+      <p class="note" style="margin:0">Measured: GenFSK, 11 Nov tuning. All other bars are estimates until the UBX200 transmits.</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-radios" hidden>
+  <div>
+    <h1>Radios on the bench and their rates</h1>
+    <p class="lead">Measured values are from this project's runs; the rest are the PHY specification values.</p>
+  </div>
+  <div class="panel"><div class="scroll"><table class="stack">
+    <thead><tr><th>Radio / mode</th><th>Band</th><th style="text-align:right">Air rate (kbit/s)</th><th>Measured user rate</th><th>Idle RTT</th><th>Hardware here</th></tr></thead>
+    <tbody>
+      <tr><td>GenFSK (nrlink)</td><td data-l="Band">2.4 GHz</td><td class="n" data-l="Air rate (kbit/s)">1000</td><td data-l="Measured">NR 40 up / 80 down kbit/s</td><td data-l="Idle RTT">≈ 500 ms (NR)</td><td data-l="Hardware">FRDM-MCXW72 ×3 + gNB</td></tr>
+      <tr><td>Bluetooth LE 1M</td><td data-l="Band">2.4 GHz</td><td class="n" data-l="Air rate (kbit/s)">1000</td><td data-l="Measured">30–40 up / 60–80 down kbit/s</td><td data-l="Idle RTT">76–94 ms</td><td data-l="Hardware">FRDM-MCXW72 + Intel 8265</td></tr>
+      <tr class="hl"><td>UBX200 Wi-SUN 4a / 4b</td><td data-l="Band">863–870 MHz</td><td class="n" data-l="Air rate (kbit/s)">200</td><td data-l="Measured">not yet: TX/RX blocked</td><td data-l="Idle RTT">–</td><td data-l="Hardware">OM-UBX200-001 ×2</td></tr>
+      <tr class="hl"><td>UBX200 Wi-SUN 3</td><td data-l="Band">863–870 MHz</td><td class="n" data-l="Air rate (kbit/s)">150</td><td data-l="Measured">not yet</td><td data-l="Idle RTT">–</td><td data-l="Hardware">same</td></tr>
+      <tr class="hl"><td>UBX200 W-MBus C / T</td><td data-l="Band">868.95 MHz</td><td class="n" data-l="Air rate (kbit/s)">100</td><td data-l="Measured">not yet</td><td data-l="Idle RTT">–</td><td data-l="Hardware">same</td></tr>
+      <tr class="hl"><td>UBX200 Wi-SUN 1a / 1b</td><td data-l="Band">863–870 MHz</td><td class="n" data-l="Air rate (kbit/s)">50</td><td data-l="Measured">not yet</td><td data-l="Idle RTT">–</td><td data-l="Hardware">same</td></tr>
+      <tr class="hl"><td>UBX200 W-MBus S</td><td data-l="Band">868.3 MHz</td><td class="n" data-l="Air rate (kbit/s)">32.768</td><td data-l="Measured">not yet</td><td data-l="Idle RTT">–</td><td data-l="Hardware">same</td></tr>
+      <tr><td>LoRa SF7 / 500 kHz</td><td data-l="Band">868 / 915 MHz</td><td class="n" data-l="Air rate (kbit/s)">21.9</td><td data-l="Measured">–</td><td data-l="Idle RTT">–</td><td data-l="Hardware">none (no shield)</td></tr>
+      <tr><td>LoRa SF7 / 125 kHz</td><td data-l="Band">868 / 915 MHz</td><td class="n" data-l="Air rate (kbit/s)">5.47</td><td data-l="Measured">–</td><td data-l="Idle RTT">–</td><td data-l="Hardware">none</td></tr>
+      <tr><td>LoRa SF12 / 125 kHz</td><td data-l="Band">868 / 915 MHz</td><td class="n" data-l="Air rate (kbit/s)">0.29</td><td data-l="Measured">–</td><td data-l="Idle RTT">–</td><td data-l="Hardware">none</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note" style="margin:0">One 255-byte LoRa frame takes about 100 ms at SF7/500 kHz, 400 ms at SF7/125 kHz and 9 s at SF12/125 kHz. W-MBus and Wi-SUN rates are the standards' chip/data rates (EN 13757-4, Wi-SUN FAN PHY).</p></div>
+</section>
+
+<section class="view" id="v-ubx200" hidden>
+  <div>
+    <h1>The UBX200 speaks the UBX100 protocol, with an older, smaller command set</h1>
+    <p class="lead">Measured on both boards (core HKGKT4MWVNMK1, UE RBFYYLHFSXOBG) with <code>ubx_probe</code> and <code>ubxlink</code>, built on NXP's public UBX100 SDK 5.3.0. NXP publishes nothing on the UBX200.</p>
+  </div>
+  <div class="banner"><span class="lab">Blocked</span><b>Every transmit and receive trigger stays busy</b><span>After any of <code>D0 08</code>–<code>0C</code> the notification query and Abort answer BUSY and the interrupt line never drops; only a hardware reset recovers. Nothing arrived in 10 board-to-board tries at power step 195. The TCXO board setting is refused (status 6), so it can't be set from the host. Needed from NXP: the fw 1.0.13 command reference or host library.</span></div>
+  <div class="cols">
+    <div class="panel">
+      <h2>UBX200 against UBX100</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Item</th><th>UBX100 (SDK 5.3.0)</th><th>UBX200 (found)</th></tr></thead>
+        <tbody>
+          <tr><td>Modem firmware</td><td>5.3.0</td><td class="mono">1.0.13 (542f61f)</td></tr>
+          <tr><td>Connect accepts host</td><td>5.x</td><td>1.0 only</td></tr>
+          <tr><td>W-MBus modes</td><td>6</td><td>11 (0–10)</td></tr>
+          <tr><td>Wi-SUN modes</td><td>11 incl. shaped</td><td>7 (1a–4b), FEC on/off</td></tr>
+          <tr><td>Hardware ID</td><td>≥ 8 B ASCII</td><td class="mono">00 01 01</td></tr>
+          <tr><td>Protocol list</td><td>named</td><td>empty</td></tr>
+          <tr><td>Temperature</td><td>yes</td><td>not implemented</td></tr>
+          <tr><td>Board config</td><td>5 B per part</td><td>empty; TCXO refused</td></tr>
+          <tr><td>TX power steps</td><td>0–255</td><td>195–255</td></tr>
+          <tr><td>RX frequency (D0 05)</td><td>yes</td><td>ERROR at every value</td></tr>
+          <tr><td>Pins, SPI, FSCI framing</td><td colspan="2">identical (board rev B: IRQ_N P5_7, RDY_N P3_19)</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="panel">
+      <h2>What runs on the boards now</h2>
+      <ul>
+        <li><code>ubxlink</code> v1 on both MCXN947 boards: text commands over the MCU-Link serial port, driven with <code>~/nxp/ubx_cmd.py &lt;serial&gt; "cmd" …</code></li>
+        <li>Commands: connect, mode, freq, power, tx, rx, notif, state, reset, pins, raw</li>
+        <li><code>raw</code> refuses the flash loader, power-mode and board-config writes; the one board-config write has its own explicit command</li>
+        <li>Factory flash of both boards saved in <code>~/nxp/backups/</code> before the first flash</li>
+        <li>The radios' own firmware was never changed</li>
+      </ul>
+      <h2 style="margin-top:8px">Next, once NXP answers</h2>
+      <ul>
+        <li>Correct TX / RX / notification requests in <code>ubxlink</code></li>
+        <li>Board-to-board test at the lowest power step, then measure the real slot rate</li>
+        <li>Approach A bridge (as <code>gnb_bridge</code>) and approach B IP link (as <code>ble_ip_link</code>)</li>
+      </ul>
+      <p class="note" style="margin:0">Full record: <code>examples/demo_apps/ubx_probe/UBX200_vs_UBX100.md</code> in the SDK tree.</p>
+    </div>
+  </div>
+</section>
+</main>
+<footer>Deterministic Communication Research Group · BLE-5G / nrlink · 30 Nov 2026</footer>
+
+<script>
+{
+const RATES=[
+ {n:"GenFSK (nrlink)",r:1000,m:80},{n:"Bluetooth LE 1M",r:1000,m:70},
+ {n:"UBX200 Wi-SUN 4b",r:200,u:1},{n:"UBX200 W-MBus C/T",r:100,u:1},{n:"UBX200 W-MBus S",r:32.768,u:1},
+ {n:"LoRa SF7/500 kHz",r:21.9},{n:"LoRa SF7/125 kHz",r:5.47},{n:"LoRa SF12/125 kHz",r:0.29}];
+const SLOTS=[{n:"GenFSK (measured)",v:240,k:"m"},{n:"UBX200 Wi-SUN 4b",v:55,lo:40,hi:65,k:"u"},{n:"UBX200 W-MBus C",v:24,lo:20,hi:30,k:"u"},{n:"LoRa SF7/500 kHz",v:5,lo:2,hi:10,k:"o"},{n:"LoRa SF7/125 kHz",v:1.5,lo:1,hi:2,k:"o"}];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function logChart(el,rows,opt){
+ const s=document.createElementNS("http://www.w3.org/2000/svg","svg");el.appendChild(s);
+ const draw=()=>{const W=el.clientWidth,H=el.clientHeight,narrow=W<520;
+  const L=narrow?118:160,R=24,T=10,B=48,lo=opt.lo,hi=opt.hi,ih=H-T-B,rh=ih/rows.length;
+  const x=v=>L+(Math.log10(v)-Math.log10(lo))/(Math.log10(hi)-Math.log10(lo))*(W-L-R);
+  let g="";
+  opt.ticks.forEach((t,i)=>{if(narrow&&i%2)return;const X=x(t);g+=`<line x1="${X}" x2="${X}" y1="${T}" y2="${T+ih}" stroke="var(--border)"/><text class="tk" x="${X}" y="${T+ih+18}" text-anchor="middle">${t}</text>`});
+  if(opt.ref){const X=x(opt.ref.v);g+=`<line x1="${X}" x2="${X}" y1="${T}" y2="${T+ih}" stroke="var(--navy)" stroke-width="2" stroke-dasharray="2 4"/><text x="${X-6}" y="${T+12}" text-anchor="end">${opt.ref.t}</text>`}
+  rows.forEach((d,i)=>{const y=T+i*rh,bh=Math.min(22,rh*.56),cy=y+rh/2;
+   const nm=narrow?d.n.replace("UBX200 ","UBX ").replace(" kHz",""):d.n;
+   g+=`<text class="nm" x="${L-10}" y="${cy+4}" text-anchor="end">${nm}</text>`;
+   g+=opt.bar(d,x,cy,bh)});
+  g+=`<text class="ax" x="${L+(W-L-R)/2}" y="${H-6}" text-anchor="middle">${opt.xl}</text>`;
+  s.setAttribute("viewBox",`0 0 ${W} ${H}`);s.innerHTML=g};
+ const ro=new ResizeObserver(draw);ro.observe(el);
+}
+logChart(document.getElementById("f-rate"),RATES,{lo:0.1,hi:3000,ticks:[0.1,1,10,100,1000],xl:"Air data rate (kbit/s, log scale)",
+ bar:(d,x,cy,bh)=>{const X0=x(0.1),X=x(d.r);let o=`<rect x="${X0}" y="${cy-bh/2}" width="${X-X0}" height="${bh}" rx="2" fill="${d.u?"var(--magenta)":"var(--blue)"}"/><text class="tk" x="${X+6}" y="${cy+4}">${d.r}</text>`;
+  if(d.m){const M=x(d.m);o+=`<circle cx="${M}" cy="${cy}" r="6" fill="var(--navy)" stroke="var(--bg)" stroke-width="2"/>`}return o}});
+logChart(document.getElementById("f-slot"),SLOTS,{lo:0.5,hi:3000,ticks:[1,10,100,1000],xl:"Slots per second (log scale)",ref:{v:2000,t:"real NR 2000"},
+ bar:(d,x,cy,bh)=>{const X0=x(0.5),X=x(d.v);const c=d.k=="m"?"var(--blue)":d.k=="u"?"var(--magenta)":"var(--muted)";
+  let o=d.k=="m"?`<rect x="${X0}" y="${cy-bh/2}" width="${X-X0}" height="${bh}" rx="2" fill="${c}"/>`:`<rect x="${X0}" y="${cy-bh/2}" width="${X-X0}" height="${bh}" rx="2" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="6 4"/>`;
+  const lab=d.lo?`${d.lo}–${d.hi}`:`${d.v}`;return o+`<text class="tk" x="${X+6}" y="${cy+4}">${lab}</text>`}});
+
+const OH=[
+ {n:"NR over GenFSK",sub:"nrlink, 1 Mbit/s",kbps:1000,f:u=>{const tb=u+7,fr=Math.ceil((tb+8+10)/248);return [u,0,7,21+8+10+fr*(7+9),26+2*16+26]}},
+ {n:"Bluetooth LE + N3IWF",sub:"1M PHY, 27 B packets",kbps:1000,f:u=>{const k=Math.ceil((u+80+2)/23);return [u,80,2+4*k,k*10,k*10]}},
+ {n:"UBX200 approach A",sub:"nFAPI over Wi-SUN 4b PHY",kbps:200,est:1,hl:1,f:u=>{const tb=u+7,fr=Math.ceil((tb+8+10)/248);return [u,0,7,21+8+10+fr*(7+16),33+2*23+33]}},
+ {n:"UBX200 approach B",sub:"Wi-SUN 4b + N3IWF",kbps:200,est:1,hl:1,f:u=>{const pl=u+80+51,fr=Math.ceil(pl/1500);return [u,80,fr*51,fr*12,fr*37]}},
+ {n:"UBX200 W-MBus C",sub:"no IP, gateway proxies",kbps:100,est:1,hl:1,f:u=>{const ap=Math.ceil((u+2)/16)*16,body=ap+5,blk=1+Math.ceil(body/16);return [u,0,10+5+2,4+blk*2+(ap-u-2),0]}},
+ {n:"LoRaWAN SF7/125 kHz",sub:"no hardware here",est:1,air:u=>{const k=Math.ceil(u/222),last=u-(k-1)*222,sym=pl=>8+Math.max(Math.ceil((8*pl-28+44)/28)*5,0)+12.25;return ((k-1)*sym(235)+sym(last+13))*1.024},f:u=>{const k=Math.ceil(u/222);return [u,0,k*13,k*13,0]}}];
+const OHC=["var(--magenta)","var(--navy)","var(--blue)","var(--blue-light)","var(--idle)"];
+const OHN=["user data","tunnel","layer 2","radio framing","control frames"];
+function drawOH(u){const rows=OH.map(d=>{const p=d.f(u),t=p.reduce((a,b)=>a+b,0);return {d,p,t,ms:d.air?d.air(u):t*8/d.kbps}});
+ const mx=Math.max(...rows.map(r=>r.t));
+ document.getElementById("oh").innerHTML=rows.map(({d,p,t,ms})=>`<div class="ohrow${d.est?" est":""}"><div class="nm" style="${d.hl?"color:var(--magenta)":""}">${d.n}<small>${d.sub}</small></div><div class="ohbar" style="width:${(t/mx*100).toFixed(1)}%">${p.map((v,i)=>v?`<i title="${OHN[i]}: ${v} B" style="width:${v/t*100}%;background:${OHC[i]}"></i>`:"").join("")}</div><div class="val"><b>${t} B</b>${Math.round(u/t*100)} % user · ${ms<10?ms.toFixed(1):Math.round(ms)} ms</div></div>`).join("")}
+const ps=document.getElementById("psize");
+ps.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ps.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));drawOH(+b.dataset.v)});
+drawOH(56);
+const REG=[{n:"NR over GenFSK · measured",p:[6,6,0,12]},{n:"Bluetooth LE + N3IWF · measured",p:[8,12,5,5]},{n:"UBX200 approach A",p:[6,6,0,12],hl:1,est:1},{n:"UBX200 approach B (Wi-SUN)",p:[4,28,10,5],hl:1,est:1},{n:"UBX200 W-MBus (meter install)",p:[0,0,0,2],hl:1,est:1},{n:"LoRaWAN OTAA join",p:[0,2,0,0],est:1}];
+const RC=["var(--blue-light)","var(--navy)","var(--idle)","var(--blue)"],RN=["link / access","auth + security","tunnel / route","registration + session"];
+document.getElementById("reg").innerHTML=REG.map(r=>{const t=r.p.reduce((a,b)=>a+b,0);return `<div class="ohrow${r.est?" est":""}"><div class="nm" style="${r.hl?"color:var(--magenta)":""}">${r.n}</div><div class="ohbar" style="width:${(t/47*100).toFixed(1)}%">${r.p.map((v,i)=>v?`<i title="${RN[i]}: ${v}" style="width:${v/t*100}%;background:${RC[i]}"></i>`:"").join("")}</div><div class="val"><b>${r.n.startsWith("UBX200 approach B")?"≈ ":""}${t}</b>messages</div></div>`}).join("");
+{const el=document.getElementById("f-tl"),sv=document.createElementNS("http://www.w3.org/2000/svg","svg");el.appendChild(sv);
+ const nr=[],D=1.9,U=10.7;let t=0;while(t<200){for(let i=0;i<8;i++){nr.push([t,D,"d"]);t+=D}for(let i=0;i<2;i++){nr.push([t,U,"u"]);t+=U}}
+ const ubx=[];t=0;while(t<200){for(let i=0;i<8;i++){ubx.push([t,6.7]);t+=6.7}for(let i=0;i<2;i++){ubx.push([t,50.7]);t+=50.7}}
+ const ble1=[],ble2=[];for(let x=2;x<200;x+=15)ble1.push(x);for(let x=9;x<200;x+=18.75)ble2.push(x);
+ const wm=[[23,7.4],[118,7.4]];
+ const draw=()=>{const W=el.clientWidth,H=el.clientHeight,nw=W<520,L=nw?96:180,R=16,T=8,B=44,lanes=5,lh=(H-T-B)/lanes,x=v=>L+v/200*(W-L-R);
+  const names=nw?["NR GenFSK","BLE link 1","BLE link 2","UBX200 A","W-MBus C"]:["NR over GenFSK (measured)","Bluetooth link 1, 15 ms","Bluetooth link 2, 18.75 ms","UBX200 approach A (est.)","UBX200 W-MBus C (est.)"];
+  let g="";[0,50,100,150,200].forEach(v=>{g+=`<line x1="${x(v)}" x2="${x(v)}" y1="${T}" y2="${H-B}" stroke="var(--border)"/><text class="tk" x="${x(v)}" y="${H-B+18}" text-anchor="middle">${v}</text>`});
+  names.forEach((n,i)=>g+=`<text class="nm" x="${L-10}" y="${T+i*lh+lh/2+4}" text-anchor="end">${n}</text>`);
+  const y=i=>T+i*lh+lh*.22,h=lh*.56,cl=(a,b)=>Math.max(0,Math.min(b,200-a));
+  nr.forEach(([a,w,k])=>{if(a>=200)return;g+=`<rect x="${x(a)}" y="${y(0)}" width="${Math.max(.5,x(a+cl(a,w))-x(a)-.6)}" height="${h}" fill="${k=="d"?"var(--blue)":"var(--blue-light)"}"/>`});
+  ble1.forEach(a=>g+=`<rect x="${x(a)}" y="${y(1)}" width="${Math.max(1.5,x(a+1)-x(a))}" height="${h}" fill="var(--navy)"/>`);
+  ble2.forEach(a=>g+=`<rect x="${x(a)}" y="${y(2)}" width="${Math.max(1.5,x(a+1)-x(a))}" height="${h}" fill="var(--navy)"/>`);
+  ubx.forEach(([a,w])=>{if(a>=200)return;g+=`<rect x="${x(a)}" y="${y(3)}" width="${Math.max(.5,x(a+cl(a,w))-x(a)-1)}" height="${h}" fill="none" stroke="var(--magenta)" stroke-width="1.5" stroke-dasharray="6 4"/>`});
+  wm.forEach(([a,w])=>{g+=`<rect x="${x(a)}" y="${y(4)}" width="${x(a+w)-x(a)}" height="${h}" fill="var(--muted)"/><rect x="${x(a+w+2)}" y="${y(4)}" width="${x(a+w+5)-x(a+w+2)}" height="${h}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 2"/>`});
+  if(!nw){g+=`<text x="${x(15.2)+4}" y="${y(0)-3}">2 U slots ≈ 21 ms: broadcast, poll UE1, poll UE2</text>`;g+=`<text x="${x(53.6)+6}" y="${y(3)+h/2+4}">one U slot ≈ 50 ms</text>`;g+=`<text x="${x(36)}" y="${y(4)+h/2+4}">meter frame, then a short reply window; no other turn</text>`}
+  g+=`<text class="ax" x="${L+(W-L-R)/2}" y="${H-6}" text-anchor="middle">Time (ms)</text>`;
+  sv.setAttribute("viewBox",`0 0 ${W} ${H}`);sv.innerHTML=g};
+ const ro2=new ResizeObserver(draw);ro2.observe(el)}
+
+const MEAS=[{n:"NR attach over GenFSK",sub:"measured · 0.63 s",p:[1160,1567,2507,5579,581,3069]},{n:"N3IWF registration over Bluetooth LE",sub:"measured (HCI) · 1.30 s",p:[266,1534,5192,1428,0,3440]}];
+const MC=["var(--magenta)","var(--blue)","var(--navy)","var(--blue-light)","var(--idle)","var(--muted)"];
+const MN=["RRC / NAS content","headers + padding / TCP, ESP, outer IP","scheduling + system info / IKE + EAP-5G","nFAPI + air headers / L2CAP headers + credits","polls","radio / link-layer framing"];
+{const mx=Math.max(...MEAS.map(r=>r.p.reduce((a,b)=>a+b,0)));
+ document.getElementById("meas").innerHTML=MEAS.map(r=>{const t=r.p.reduce((a,b)=>a+b,0);return `<div class="ohrow"><div class="nm">${r.n}<small>${r.sub}</small></div><div class="ohbar" style="width:${(t/mx*100).toFixed(1)}%">${r.p.map((v,i)=>v?`<i title="${MN[i]}: ${v} B" style="width:${v/t*100}%;background:${MC[i]}"></i>`:"").join("")}</div><div class="val"><b>${(t/1000).toFixed(1)} kB</b>${Math.round(r.p[0]/t*100)} % content</div></div>`}).join("")}
+const LNR=[[-40,"DL","SSB + SIB1 (cell broadcast, every 20 ms)",""],[0,"UL","Msg1 PRACH preamble",""],[5.5,"DL","Msg2 random access response",""],[20.2,"UL","Msg3 RRCSetupRequest",6],[21.6,"DL","Msg4 RRCSetup",157],[67.3,"UL","RRCSetupComplete [Registration Request]",33],[96.3,"DL","DL Info Transfer [Authentication Request]",42],[158.2,"UL","UL Info Transfer [Authentication Response]",24],[165.1,"DL","DL Info Transfer [NAS Security Mode Command]",25],[221.8,"UL","UL Info Transfer [NAS Security Mode Complete]",60],[287.1,"DL","RRC SecurityModeCommand",3],[308.4,"UL","RRC SecurityModeComplete",""],[308.5,"DL","UECapabilityEnquiry",8],[362.2,"UL","UECapabilityInformation",14],[362.3,"DL","DL Info Transfer [Registration Accept]",51],[412.0,"UL","UL Info Transfer [Registration Complete]",13],[412.7,"DL","DL Info Transfer [Configuration Update Command]",40],[420.5,"UL","UL Info Transfer [PDU Session Est. Request, internet]",43],[436.7,"UL","UL Info Transfer [PDU Session Est. Request, relay]",40],[512.6,"DL","RRCReconfiguration [PDU Session Est. Accept]",286],[542.4,"UL","RRCReconfigurationComplete",2],[581.7,"DL","RRCReconfiguration [PDU Session Est. Accept]",302],[631.4,"UL","RRCReconfigurationComplete",2]];
+const LN3=[["link","UL","CONNECT_IND (scan 1.6 s, then connect)","",""],["link","UL","LL feature exchange (LE Read Remote Features)","",""],["link","UL","L2CAP LE credit-based connection request","",1],["link","DL","ATT Exchange MTU request (core's kernel)","",1],["link","DL","L2CAP LE credit-based connection response","",1],["link","UL","ble_ip_link hello","",1],["link","DL","ble_ip_link hello","",1],["link","UL","LL connection update to 18.75 ms","",""],
+[0,"UL","IKE_SA_INIT request",684,30,0],[14.5,"DL","IKE_SA_INIT response",684,30,16.2],[152.0,"UL","IKE_AUTH 1 request",200,9,23.7],[154.7,"DL","IKE_AUTH 1 response: certificate, EAP-5G start",1432,63,27.2],[356.1,"UL","IKE_AUTH 2 [Registration Request]",168,8,27.8],[455.1,"DL","IKE_AUTH 2 [Authentication Request]",152,7,56.5],[544.0,"UL","IKE_AUTH 3 [Authentication Response]",136,6,58.0],[555.5,"DL","IKE_AUTH 3 [Security Mode Command]",136,6,69.6],[620.1,"UL","IKE_AUTH 4 [Security Mode Complete]",168,8,70.1],[713.5,"DL","IKE_AUTH 4 EAP-Success",104,5,133.5],[768.0,"UL","IKE_AUTH 5 AUTH",136,6,133.8],[768.7,"DL","IKE_AUTH 5 AUTH, inner IP, signalling SA",264,12,134.3],[884.0,"UL","TCP SYN (in ESP)",120,6,136.1],[884.1,"DL","TCP SYN-ACK",120,6,136.2],[936.1,"UL","TCP ACK",120,6,136.3],[936.4,"DL","[Registration Accept]",168,8,136.5],[996.1,"UL","TCP ACK",120,6,136.6],[1016.2,"UL","[Registration Complete]",136,6,136.7],[1016.2,"DL","TCP ACK",120,6,136.8],[1017.4,"DL","[Configuration Update Command]",152,7,137.5],[1032.0,"UL","[PDU Session Est. Request]",168,8,136.9],[1076.0,"DL","TCP ACK",120,6,136.9],[1124.0,"UL","TCP ACK",120,6,180.2],[1168.3,"DL","CREATE_CHILD_SA request (user-plane SA)",472,21,218.6],[1296.1,"UL","CREATE_CHILD_SA response",456,20,219.0],[1296.6,"DL","[PDU Session Est. Accept]",216,10,219.6],[1368.1,"UL","TCP ACK",120,6,219.7]];
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.getElementById("lad-nr").innerHTML=LNR.map(([t,d,m,b])=>`<tr class="${d=="UL"?"u":""}"><td>${t<0?"before":t.toFixed(0)}</td><td>${d}</td><td>${esc(m)}</td><td class="n">${b}</td></tr>`).join("");
+document.getElementById("lad-n3").innerHTML=LN3.map(([t,d,m,b,l,lan])=>`<tr class="${d=="UL"?"u":""}"><td>${typeof t=="number"?t.toFixed(0):t}</td><td>${d}</td><td>${esc(m)}</td><td class="n">${b}</td><td class="n">${l}</td><td class="n">${lan===undefined?"":lan.toFixed(0)}</td></tr>`).join("");
+const tabs=[...document.querySelectorAll(".tabs a")];
+function show(){const h=(location.hash||"#overview").slice(1);const t=tabs.some(a=>a.dataset.t==h)?h:"overview";
+ tabs.forEach(a=>{if(a.dataset.t==t)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ document.querySelectorAll("main>section").forEach(sec=>sec.hidden=sec.id!=="v-"+t)}
+addEventListener("hashchange",show);show();
+}
+</script>

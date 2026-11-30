@@ -1,0 +1,586 @@
+1796050206.184213000|16,41|7||||Sent Adapter Id: 0, Opcode: Control Command
+1796050206.184218000|17|13||||Rcvd Adapter Id: 0, Opcode: Control Event
+1796050206.203466000|2|10||||Sent LE Add Device To Filter Accept List
+1796050206.205614000|3|6||||Rcvd Command Complete (LE Add Device To Filter Accept List)
+1796050206.205975000|2|16||||Sent LE Set Extended Scan Parameters
+1796050206.208843000|3|6||||Rcvd Command Complete (LE Set Extended Scan Parameters)
+1796050206.209345000|2|9||||Sent LE Set Extended Scan Enable
+1796050206.211547000|3|6||||Rcvd Command Complete (LE Set Extended Scan Enable)
+1796050207.071588000|3|31||||Rcvd LE Meta (LE Extended Advertising Report)
+1796050207.071842000|2|9||||Sent LE Set Extended Scan Enable
+1796050207.073963000|3|6||||Rcvd Command Complete (LE Set Extended Scan Enable)
+1796050207.074334000|2|29||||Sent LE Extended Create Connection [v1]
+1796050207.078417000|3|6||||Rcvd Command Status (LE Extended Create Connection [v1])
+1796050208.357966000|3|33||||Rcvd LE Meta (LE Enhanced Connection Complete [v1])
+1796050208.358590000|3|6||||Rcvd LE Meta (LE Channel Selection Algorithm)
+1796050208.381204000|2|5||||Sent LE Read Remote Features
+1796050208.382965000|3|6||||Rcvd Command Status (LE Read Remote Features)
+1796050208.610364000|3|6||||Rcvd Disconnect Complete
+1796050210.633618000|2|16||||Sent LE Set Extended Scan Parameters
+1796050210.636368000|3|6||||Rcvd Command Complete (LE Set Extended Scan Parameters)
+1796050210.636762000|2|9||||Sent LE Set Extended Scan Enable
+1796050210.638957000|3|6||||Rcvd Command Complete (LE Set Extended Scan Enable)
+1796050210.931237000|3|31||||Rcvd LE Meta (LE Extended Advertising Report)
+1796050210.931456000|2|9||||Sent LE Set Extended Scan Enable
+1796050210.933539000|3|6||||Rcvd Command Complete (LE Set Extended Scan Enable)
+1796050210.933819000|2|29||||Sent LE Extended Create Connection [v1]
+1796050210.938017000|3|6||||Rcvd Command Status (LE Extended Create Connection [v1])
+1796050212.220519000|3|33||||Rcvd LE Meta (LE Enhanced Connection Complete [v1])
+1796050212.221143000|3|6||||Rcvd LE Meta (LE Channel Selection Algorithm)
+1796050212.245166000|2|5||||Sent LE Read Remote Features
+1796050212.246919000|3|6||||Rcvd Command Status (LE Read Remote Features)
+1796050212.345965000|3|14||||Rcvd LE Meta (LE Read Remote Features Complete)
+1796050212.346085000|4|22|18|14|0x0005|Sent LE Credit Based Connection Request (CID: 0040, Initial Credits: 6)
+1796050212.347021000|5|11|7|3|0x0004|Rcvd Exchange MTU Request, Client Rx MTU: 517
+1796050212.390367000|3|7||||Rcvd Number of Completed Packets
+1796050212.436672000|5|22|18|14|0x0005|Rcvd LE Credit Based Connection Response (CID: 0040, Initial Credits: 66)
+1796050212.436944000|4|15|11|7|0x0040|Sent Connection oriented channel, LE Information frame
+1796050212.480414000|3|7||||Rcvd Number of Completed Packets
+1796050212.526053000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 1)
+1796050212.527423000|5|15|11|7|0x0040|Rcvd Connection oriented channel, LE Information frame
+1796050212.527547000|4|16|12|8|0x0005,0x0040|Sent LE Flow Control Credit (CID: 0040, Credits: 61)
+1796050212.527707000|4|16|12|8|0x0005,0x0040|Sent LE Flow Control Credit (CID: 0040, Credits: 1)
+1796050212.527787000|14|30||||Sent Adapter Id: 0, Opcode: Control Open
+1796050212.527922000|2|17||||Sent LE Connection Update
+1796050212.530205000|5|31|27|||Rcvd 
+1796050212.532973000|5|31|27|50|0x0040|Rcvd Connection oriented channel, LE Information frame
+1796050212.533089000|4|16|12|8|0x0005,0x0040|Sent LE Flow Control Credit (CID: 0040, Credits: 1)
+1796050212.533595000|3|6||||Rcvd Command Status (LE Connection Update)
+1796050212.570836000|3|7||||Rcvd Number of Completed Packets
+1796050212.571526000|3|7||||Rcvd Number of Completed Packets
+1796050212.572284000|3|7||||Rcvd Number of Completed Packets
+1796050212.986979000|3|12||||Rcvd LE Meta (LE Connection Update Complete)
+1796050212.987256000|15|4||||Rcvd Adapter Id: 0, Opcode: Control Close
+1796050213.048067000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.048077000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.048078000|4|12|8|4|0x0040|Sent Connection oriented channel, LE Information frame
+1796050213.061632000|3|7||||Rcvd Number of Completed Packets
+1796050213.062332000|3|7||||Rcvd Number of Completed Packets
+1796050213.063036000|3|7||||Rcvd Number of Completed Packets
+1796050213.081114000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 3)
+1796050213.236310000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.236331000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.236333000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.236335000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.236336000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.236337000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.236339000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.236340000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.236342000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.236343000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.236344000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.236346000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.249168000|3|7||||Rcvd Number of Completed Packets
+1796050213.249280000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.249861000|3|7||||Rcvd Number of Completed Packets
+1796050213.249989000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.250563000|3|7||||Rcvd Number of Completed Packets
+1796050213.250655000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.251260000|3|7||||Rcvd Number of Completed Packets
+1796050213.251351000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.267939000|3|7||||Rcvd Number of Completed Packets
+1796050213.268052000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.268636000|3|7||||Rcvd Number of Completed Packets
+1796050213.268758000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.269424000|3|7||||Rcvd Number of Completed Packets
+1796050213.269563000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.270011000|3|7||||Rcvd Number of Completed Packets
+1796050213.270123000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.270715000|3|7||||Rcvd Number of Completed Packets
+1796050213.270828000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.271415000|3|7||||Rcvd Number of Completed Packets
+1796050213.271427000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.272087000|3|7||||Rcvd Number of Completed Packets
+1796050213.272096000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.286668000|3|7||||Rcvd Number of Completed Packets
+1796050213.286788000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.287360000|3|7||||Rcvd Number of Completed Packets
+1796050213.287491000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.288041000|3|7||||Rcvd Number of Completed Packets
+1796050213.288157000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.288738000|3|7||||Rcvd Number of Completed Packets
+1796050213.288848000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.289439000|3|7||||Rcvd Number of Completed Packets
+1796050213.289550000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.290136000|3|7||||Rcvd Number of Completed Packets
+1796050213.290250000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.290837000|3|7||||Rcvd Number of Completed Packets
+1796050213.290950000|4|27|23|19|0x0040|Sent Connection oriented channel, LE Information frame
+1796050213.305439000|3|7||||Rcvd Number of Completed Packets
+1796050213.306136000|3|7||||Rcvd Number of Completed Packets
+1796050213.306814000|3|7||||Rcvd Number of Completed Packets
+1796050213.307498000|3|7||||Rcvd Number of Completed Packets
+1796050213.308212000|3|7||||Rcvd Number of Completed Packets
+1796050213.308916000|3|7||||Rcvd Number of Completed Packets
+1796050213.309606000|3|7||||Rcvd Number of Completed Packets
+1796050213.324123000|3|7||||Rcvd Number of Completed Packets
+1796050213.324840000|3|7||||Rcvd Number of Completed Packets
+1796050213.325541000|3|7||||Rcvd Number of Completed Packets
+1796050213.326212000|3|7||||Rcvd Number of Completed Packets
+1796050213.326941000|3|7||||Rcvd Number of Completed Packets
+1796050213.343588000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 30)
+1796050213.363712000|5|31|27|||Rcvd 
+1796050213.366496000|5|31|27|||Rcvd  [Continuation to #127]
+1796050213.369289000|5|31|27|||Rcvd  [Continuation to #127]
+1796050213.372042000|5|31|27|||Rcvd  [Continuation to #127]
+1796050213.374815000|5|31|27|||Rcvd  [Continuation to #127]
+1796050213.377591000|5|31|27|||Rcvd  [Continuation to #127]
+1796050213.380355000|5|31|27|||Rcvd  [Continuation to #127]
+1796050213.383136000|5|31|27|||Rcvd  [Continuation to #127]
+1796050213.385941000|5|31|27|||Rcvd  [Continuation to #127]
+1796050213.387489000|5|17|13|252|0x0040|L2CAP LE Fragment
+1796050213.390261000|5|31|27|||Rcvd 
+1796050213.393042000|5|31|27|||Rcvd  [Continuation to #137]
+1796050213.395809000|5|31|27|||Rcvd  [Continuation to #137]
+1796050213.398588000|5|31|27|||Rcvd  [Continuation to #137]
+1796050213.401364000|5|31|27|||Rcvd  [Continuation to #137]
+1796050213.404137000|5|31|27|||Rcvd  [Continuation to #137]
+1796050213.406917000|5|31|27|||Rcvd  [Continuation to #137]
+1796050213.409690000|5|31|27|||Rcvd  [Continuation to #137]
+1796050213.412486000|5|31|27|||Rcvd  [Continuation to #137]
+1796050213.414042000|5|17|13|252|0x0040|L2CAP LE Fragment
+1796050213.416799000|5|31|27|||Rcvd 
+1796050213.419588000|5|31|27|||Rcvd  [Continuation to #147]
+1796050213.422368000|5|31|27|||Rcvd  [Continuation to #147]
+1796050213.425132000|5|31|27|||Rcvd  [Continuation to #147]
+1796050213.427917000|5|31|27|||Rcvd  [Continuation to #147]
+1796050213.430690000|5|31|27|||Rcvd  [Continuation to #147]
+1796050213.433213000|5|28|24|182|0x0040|Rcvd Connection oriented channel, LE Information frame
+1796050213.433328000|4|16|12|8|0x0005,0x0040|Sent LE Flow Control Credit (CID: 0040, Credits: 3)
+1796050213.441030000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.441034000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.441036000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.441037000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.441037000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.441038000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.441039000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.441040000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.441041000|4|26|22|18|0x0040|Sent Connection oriented channel, LE Information frame
+1796050213.455294000|3|7||||Rcvd Number of Completed Packets
+1796050213.455988000|3|7||||Rcvd Number of Completed Packets
+1796050213.456693000|3|7||||Rcvd Number of Completed Packets
+1796050213.457390000|3|7||||Rcvd Number of Completed Packets
+1796050213.458065000|3|7||||Rcvd Number of Completed Packets
+1796050213.458765000|3|7||||Rcvd Number of Completed Packets
+1796050213.474144000|3|7||||Rcvd Number of Completed Packets
+1796050213.474817000|3|7||||Rcvd Number of Completed Packets
+1796050213.475514000|3|7||||Rcvd Number of Completed Packets
+1796050213.476215000|3|7||||Rcvd Number of Completed Packets
+1796050213.493548000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 9)
+1796050213.496322000|5|31|27|||Rcvd 
+1796050213.499091000|5|31|27|||Rcvd  [Continuation to #175]
+1796050213.501867000|5|31|27|||Rcvd  [Continuation to #175]
+1796050213.504642000|5|31|27|||Rcvd  [Continuation to #175]
+1796050213.507420000|5|31|27|||Rcvd  [Continuation to #175]
+1796050213.510193000|5|31|27|||Rcvd  [Continuation to #175]
+1796050213.512966000|5|31|27|||Rcvd  [Continuation to #175]
+1796050213.515762000|5|31|27|||Rcvd  [Continuation to #175]
+1796050213.518515000|5|31|27|||Rcvd  [Continuation to #175]
+1796050213.520090000|5|17|13|252|0x0040|L2CAP LE Fragment
+1796050213.522863000|5|31|27|||Rcvd 
+1796050213.525639000|5|31|27|||Rcvd  [Continuation to #185]
+1796050213.528406000|5|31|27|||Rcvd  [Continuation to #185]
+1796050213.531197000|5|31|27|||Rcvd  [Continuation to #185]
+1796050213.533966000|5|31|27|||Rcvd  [Continuation to #185]
+1796050213.536760000|5|31|27|||Rcvd  [Continuation to #185]
+1796050213.539514000|5|31|27|||Rcvd  [Continuation to #185]
+1796050213.542294000|5|31|27|||Rcvd  [Continuation to #185]
+1796050213.545068000|5|31|27|||Rcvd  [Continuation to #185]
+1796050213.546640000|5|17|13|252|0x0040|L2CAP LE Fragment
+1796050213.549420000|5|31|27|||Rcvd 
+1796050213.552193000|5|31|27|||Rcvd  [Continuation to #195]
+1796050213.554966000|5|31|27|||Rcvd  [Continuation to #195]
+1796050213.557739000|5|31|27|||Rcvd  [Continuation to #195]
+1796050213.560515000|5|31|27|||Rcvd  [Continuation to #195]
+1796050213.563295000|5|31|27|||Rcvd  [Continuation to #195]
+1796050213.566068000|5|31|27|||Rcvd  [Continuation to #195]
+1796050213.568841000|5|31|27|||Rcvd  [Continuation to #195]
+1796050213.571616000|5|31|27|||Rcvd  [Continuation to #195]
+1796050213.573170000|5|17|13|252|0x0040|L2CAP LE Fragment
+1796050213.575943000|5|31|27|||Rcvd 
+1796050213.578739000|5|31|27|||Rcvd  [Continuation to #205]
+1796050213.581515000|5|31|27|||Rcvd  [Continuation to #205]
+1796050213.584275000|5|31|27|||Rcvd  [Continuation to #205]
+1796050213.587079000|5|31|27|||Rcvd  [Continuation to #205]
+1796050213.589852000|5|31|27|||Rcvd  [Continuation to #205]
+1796050213.592617000|5|31|27|||Rcvd  [Continuation to #205]
+1796050213.595389000|5|31|27|||Rcvd  [Continuation to #205]
+1796050213.598170000|5|31|27|||Rcvd  [Continuation to #205]
+1796050213.599741000|5|17|13|252|0x0040|L2CAP LE Fragment
+1796050213.602515000|5|31|27|||Rcvd 
+1796050213.605264000|5|31|27|||Rcvd  [Continuation to #215]
+1796050213.608045000|5|31|27|||Rcvd  [Continuation to #215]
+1796050213.610842000|5|31|27|||Rcvd  [Continuation to #215]
+1796050213.613615000|5|31|27|||Rcvd  [Continuation to #215]
+1796050213.616391000|5|31|27|||Rcvd  [Continuation to #215]
+1796050213.619171000|5|31|27|||Rcvd  [Continuation to #215]
+1796050213.621944000|5|31|27|||Rcvd  [Continuation to #215]
+1796050213.624717000|5|31|27|||Rcvd  [Continuation to #215]
+1796050213.626266000|5|17|13|252|0x0040|L2CAP LE Fragment
+1796050213.629046000|5|31|27|||Rcvd 
+1796050213.631819000|5|31|27|||Rcvd  [Continuation to #225]
+1796050213.634593000|5|31|27|||Rcvd  [Continuation to #225]
+1796050213.637367000|5|31|27|||Rcvd  [Continuation to #225]
+1796050213.640171000|5|31|27|||Rcvd  [Continuation to #225]
+1796050213.642921000|5|31|27|||Rcvd  [Continuation to #225]
+1796050213.644762000|5|20|16|174|0x0040|Rcvd Connection oriented channel, LE Information frame
+1796050213.644889000|4|16|12|8|0x0005,0x0040|Sent LE Flow Control Credit (CID: 0040, Credits: 6)
+1796050213.655066000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.655071000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.655072000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.655073000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.655075000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.655075000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.655076000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.655077000|4|17|13|9|0x0040|Sent Connection oriented channel, LE Information frame
+1796050213.661548000|3|7||||Rcvd Number of Completed Packets
+1796050213.662220000|3|7||||Rcvd Number of Completed Packets
+1796050213.680394000|3|7||||Rcvd Number of Completed Packets
+1796050213.681072000|3|7||||Rcvd Number of Completed Packets
+1796050213.681768000|3|7||||Rcvd Number of Completed Packets
+1796050213.682469000|3|7||||Rcvd Number of Completed Packets
+1796050213.683173000|3|7||||Rcvd Number of Completed Packets
+1796050213.683843000|3|7||||Rcvd Number of Completed Packets
+1796050213.699018000|3|7||||Rcvd Number of Completed Packets
+1796050213.700496000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 8)
+1796050213.794972000|5|31|27|||Rcvd 
+1796050213.797745000|5|31|27|||Rcvd  [Continuation to #251]
+1796050213.800520000|5|31|27|||Rcvd  [Continuation to #251]
+1796050213.803301000|5|31|27|||Rcvd  [Continuation to #251]
+1796050213.806074000|5|31|27|||Rcvd  [Continuation to #251]
+1796050213.808481000|5|27|23|154|0x0040|Rcvd Connection oriented channel, LE Information frame
+1796050213.808491000|4|16|12|8|0x0005,0x0040|Sent LE Flow Control Credit (CID: 0040, Credits: 1)
+1796050213.819565000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.819569000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.819570000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.819571000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.819572000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.819573000|4|31|27|23|0x0040|Sent Connection oriented channel, LE Information frame
+1796050213.830323000|3|7||||Rcvd Number of Completed Packets
+1796050213.830994000|3|7||||Rcvd Number of Completed Packets
+1796050213.831677000|3|7||||Rcvd Number of Completed Packets
+1796050213.832374000|3|7||||Rcvd Number of Completed Packets
+1796050213.867874000|3|7||||Rcvd Number of Completed Packets
+1796050213.868627000|3|7||||Rcvd Number of Completed Packets
+1796050213.869276000|3|7||||Rcvd Number of Completed Packets
+1796050213.887327000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 6)
+1796050213.907464000|5|31|27|||Rcvd 
+1796050213.910247000|5|31|27|||Rcvd  [Continuation to #272]
+1796050213.913022000|5|31|27|||Rcvd  [Continuation to #272]
+1796050213.915807000|5|31|27|||Rcvd  [Continuation to #272]
+1796050213.918576000|5|31|27|||Rcvd  [Continuation to #272]
+1796050213.919622000|5|11|7|138|0x0040|Rcvd Connection oriented channel, LE Information frame
+1796050213.919629000|4|16|12|8|0x0005,0x0040|Sent LE Flow Control Credit (CID: 0040, Credits: 1)
+1796050213.920376000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.920379000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.920380000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.920381000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.920382000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.920383000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.920383000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050213.920384000|4|17|13|9|0x0040|Sent Connection oriented channel, LE Information frame
+1796050213.924122000|3|7||||Rcvd Number of Completed Packets
+1796050213.942900000|3|7||||Rcvd Number of Completed Packets
+1796050213.943600000|3|7||||Rcvd Number of Completed Packets
+1796050213.944303000|3|7||||Rcvd Number of Completed Packets
+1796050213.944998000|3|7||||Rcvd Number of Completed Packets
+1796050213.945683000|3|7||||Rcvd Number of Completed Packets
+1796050213.946376000|3|7||||Rcvd Number of Completed Packets
+1796050213.947076000|3|7||||Rcvd Number of Completed Packets
+1796050213.947773000|3|7||||Rcvd Number of Completed Packets
+1796050213.962327000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 8)
+1796050214.057477000|5|31|27|||Rcvd 
+1796050214.060250000|5|31|27|||Rcvd  [Continuation to #297]
+1796050214.063027000|5|31|27|||Rcvd  [Continuation to #297]
+1796050214.065806000|5|31|27|||Rcvd  [Continuation to #297]
+1796050214.066401000|5|6|2|106|0x0040|Rcvd Connection oriented channel, LE Information frame
+1796050214.066412000|4|16|12|8|0x0005,0x0040|Sent LE Flow Control Credit (CID: 0040, Credits: 1)
+1796050214.067008000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.067012000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.067012000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.067013000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.067014000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.067015000|4|31|27|23|0x0040|Sent Connection oriented channel, LE Information frame
+1796050214.074057000|3|7||||Rcvd Number of Completed Packets
+1796050214.074787000|3|7||||Rcvd Number of Completed Packets
+1796050214.092877000|3|7||||Rcvd Number of Completed Packets
+1796050214.093580000|3|7||||Rcvd Number of Completed Packets
+1796050214.094261000|3|7||||Rcvd Number of Completed Packets
+1796050214.094939000|3|7||||Rcvd Number of Completed Packets
+1796050214.095652000|3|7||||Rcvd Number of Completed Packets
+1796050214.112307000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 6)
+1796050214.115058000|5|31|27|||Rcvd 
+1796050214.117854000|5|31|27|||Rcvd  [Continuation to #317]
+1796050214.120609000|5|31|27|||Rcvd  [Continuation to #317]
+1796050214.123402000|5|31|27|||Rcvd  [Continuation to #317]
+1796050214.126182000|5|31|27|||Rcvd  [Continuation to #317]
+1796050214.128981000|5|31|27|||Rcvd  [Continuation to #317]
+1796050214.131728000|5|31|27|||Rcvd  [Continuation to #317]
+1796050214.134501000|5|31|27|||Rcvd  [Continuation to #317]
+1796050214.137277000|5|31|27|||Rcvd  [Continuation to #317]
+1796050214.138830000|5|17|13|252|0x0040|L2CAP LE Fragment
+1796050214.140830000|5|22|18|14|0x0040|Rcvd Connection oriented channel, LE Information frame
+1796050214.140946000|4|16|12|8|0x0005,0x0040|Sent LE Flow Control Credit (CID: 0040, Credits: 2)
+1796050214.149058000|3|7||||Rcvd Number of Completed Packets
+1796050214.182580000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.182586000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.182586000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.182586000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.182587000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.182588000|4|15|11|7|0x0040|Sent Connection oriented channel, LE Information frame
+1796050214.205381000|3|7||||Rcvd Number of Completed Packets
+1796050214.206081000|3|7||||Rcvd Number of Completed Packets
+1796050214.206779000|3|7||||Rcvd Number of Completed Packets
+1796050214.207457000|3|7||||Rcvd Number of Completed Packets
+1796050214.208153000|3|7||||Rcvd Number of Completed Packets
+1796050214.208854000|3|7||||Rcvd Number of Completed Packets
+1796050214.224779000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 6)
+1796050214.227560000|5|31|27|||Rcvd 
+1796050214.230333000|5|31|27|||Rcvd  [Continuation to #343]
+1796050214.233114000|5|31|27|||Rcvd  [Continuation to #343]
+1796050214.235881000|5|31|27|||Rcvd  [Continuation to #343]
+1796050214.237881000|5|22|18|122|0x0040|Rcvd Connection oriented channel, LE Information frame
+1796050214.237899000|4|16|12|8|0x0005,0x0040|Sent LE Flow Control Credit (CID: 0040, Credits: 1)
+1796050214.238197000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.238201000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.238202000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.238203000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.238204000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.238205000|4|15|11|7|0x0040|Sent Connection oriented channel, LE Information frame
+1796050214.242855000|3|7||||Rcvd Number of Completed Packets
+1796050214.261619000|3|7||||Rcvd Number of Completed Packets
+1796050214.262309000|3|7||||Rcvd Number of Completed Packets
+1796050214.263006000|3|7||||Rcvd Number of Completed Packets
+1796050214.263708000|3|7||||Rcvd Number of Completed Packets
+1796050214.264405000|3|7||||Rcvd Number of Completed Packets
+1796050214.265109000|3|7||||Rcvd Number of Completed Packets
+1796050214.281030000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 6)
+1796050214.283810000|5|31|27|||Rcvd 
+1796050214.286605000|5|31|27|||Rcvd  [Continuation to #363]
+1796050214.289357000|5|31|27|||Rcvd  [Continuation to #363]
+1796050214.292132000|5|31|27|||Rcvd  [Continuation to #363]
+1796050214.294935000|5|31|27|||Rcvd  [Continuation to #363]
+1796050214.297685000|5|31|27|||Rcvd  [Continuation to #363]
+1796050214.299155000|5|16|12|170|0x0040|Rcvd Connection oriented channel, LE Information frame
+1796050214.299162000|4|16|12|8|0x0005,0x0040|Sent LE Flow Control Credit (CID: 0040, Credits: 1)
+1796050214.299647000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.299650000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.299651000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.299652000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.299653000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.299654000|4|15|11|7|0x0040|Sent Connection oriented channel, LE Information frame
+1796050214.309557000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.309560000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.309562000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.309564000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.309565000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.317783000|3|7||||Rcvd Number of Completed Packets
+1796050214.317796000|4|31|27|23|0x0040|Sent Connection oriented channel, LE Information frame
+1796050214.318483000|3|7||||Rcvd Number of Completed Packets
+1796050214.318489000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.319187000|3|7||||Rcvd Number of Completed Packets
+1796050214.319192000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.319881000|3|7||||Rcvd Number of Completed Packets
+1796050214.319886000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.320574000|3|7||||Rcvd Number of Completed Packets
+1796050214.320580000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.321259000|3|7||||Rcvd Number of Completed Packets
+1796050214.321264000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.321958000|3|7||||Rcvd Number of Completed Packets
+1796050214.321963000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.322656000|3|7||||Rcvd Number of Completed Packets
+1796050214.322661000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.337563000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 6)
+1796050214.338259000|3|7||||Rcvd Number of Completed Packets
+1796050214.338267000|4|17|13|9|0x0040|Sent Connection oriented channel, LE Information frame
+1796050214.338960000|3|7||||Rcvd Number of Completed Packets
+1796050214.339661000|3|7||||Rcvd Number of Completed Packets
+1796050214.340339000|3|7||||Rcvd Number of Completed Packets
+1796050214.341033000|3|7||||Rcvd Number of Completed Packets
+1796050214.341733000|3|7||||Rcvd Number of Completed Packets
+1796050214.356320000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 6)
+1796050214.357032000|3|7||||Rcvd Number of Completed Packets
+1796050214.359813000|5|31|27|||Rcvd 
+1796050214.360483000|3|7||||Rcvd Number of Completed Packets
+1796050214.363259000|5|31|27|||Rcvd  [Continuation to #408]
+1796050214.363959000|3|7||||Rcvd Number of Completed Packets
+1796050214.366733000|5|31|27|||Rcvd  [Continuation to #408]
+1796050214.367437000|3|7||||Rcvd Number of Completed Packets
+1796050214.370210000|5|31|27|||Rcvd  [Continuation to #408]
+1796050214.370907000|3|7||||Rcvd Number of Completed Packets
+1796050214.372877000|5|22|18|122|0x0040|Rcvd Connection oriented channel, LE Information frame
+1796050214.373013000|4|16|12|8|0x0005,0x0040|Sent LE Flow Control Credit (CID: 0040, Credits: 1)
+1796050214.373580000|3|7||||Rcvd Number of Completed Packets
+1796050214.376358000|5|31|27|||Rcvd 
+1796050214.377061000|3|7||||Rcvd Number of Completed Packets
+1796050214.379835000|5|31|27|||Rcvd  [Continuation to #419]
+1796050214.382608000|5|31|27|||Rcvd  [Continuation to #419]
+1796050214.385383000|5|31|27|||Rcvd  [Continuation to #419]
+1796050214.388156000|5|31|27|||Rcvd  [Continuation to #419]
+1796050214.390608000|5|27|23|154|0x0040|Rcvd Connection oriented channel, LE Information frame
+1796050214.390740000|4|16|12|8|0x0005,0x0040|Sent LE Flow Control Credit (CID: 0040, Credits: 1)
+1796050214.392062000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 8)
+1796050214.392881000|3|7||||Rcvd Number of Completed Packets
+1796050214.413859000|5|31|27|||Rcvd 
+1796050214.414533000|3|7||||Rcvd Number of Completed Packets
+1796050214.417313000|5|31|27|||Rcvd  [Continuation to #429]
+1796050214.420086000|5|31|27|||Rcvd  [Continuation to #429]
+1796050214.422859000|5|31|27|||Rcvd  [Continuation to #429]
+1796050214.424859000|5|22|18|122|0x0040|Rcvd Connection oriented channel, LE Information frame
+1796050214.424991000|4|16|12|8|0x0005,0x0040|Sent LE Flow Control Credit (CID: 0040, Credits: 1)
+1796050214.430317000|3|7||||Rcvd Number of Completed Packets
+1796050214.433421000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.433429000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.433430000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.433430000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.433431000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.433432000|4|15|11|7|0x0040|Sent Connection oriented channel, LE Information frame
+1796050214.449215000|3|7||||Rcvd Number of Completed Packets
+1796050214.449899000|3|7||||Rcvd Number of Completed Packets
+1796050214.450564000|3|7||||Rcvd Number of Completed Packets
+1796050214.451261000|3|7||||Rcvd Number of Completed Packets
+1796050214.451962000|3|7||||Rcvd Number of Completed Packets
+1796050214.452659000|3|7||||Rcvd Number of Completed Packets
+1796050214.468587000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 6)
+1796050214.507463000|5|31|27|||Rcvd 
+1796050214.510236000|5|31|27|||Rcvd  [Continuation to #450]
+1796050214.513012000|5|31|27|||Rcvd  [Continuation to #450]
+1796050214.515787000|5|31|27|||Rcvd  [Continuation to #450]
+1796050214.518565000|5|31|27|||Rcvd  [Continuation to #450]
+1796050214.521357000|5|31|27|||Rcvd  [Continuation to #450]
+1796050214.524110000|5|31|27|||Rcvd  [Continuation to #450]
+1796050214.526887000|5|31|27|||Rcvd  [Continuation to #450]
+1796050214.529689000|5|31|27|||Rcvd  [Continuation to #450]
+1796050214.531236000|5|17|13|252|0x0040|L2CAP LE Fragment
+1796050214.534012000|5|31|27|||Rcvd 
+1796050214.536783000|5|31|27|||Rcvd  [Continuation to #460]
+1796050214.539565000|5|31|27|||Rcvd  [Continuation to #460]
+1796050214.542339000|5|31|27|||Rcvd  [Continuation to #460]
+1796050214.545114000|5|31|27|||Rcvd  [Continuation to #460]
+1796050214.547887000|5|31|27|||Rcvd  [Continuation to #460]
+1796050214.550660000|5|31|27|||Rcvd  [Continuation to #460]
+1796050214.553440000|5|31|27|||Rcvd  [Continuation to #460]
+1796050214.554759000|5|14|10|222|0x0040|Rcvd Connection oriented channel, LE Information frame
+1796050214.554898000|4|16|12|8|0x0005,0x0040|Sent LE Flow Control Credit (CID: 0040, Credits: 2)
+1796050214.555504000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.555507000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.555508000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.555509000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.555509000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.555510000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.555511000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.555512000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.555512000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.555513000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.555513000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.561541000|3|7||||Rcvd Number of Completed Packets
+1796050214.561549000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.562237000|3|7||||Rcvd Number of Completed Packets
+1796050214.562243000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.580411000|3|7||||Rcvd Number of Completed Packets
+1796050214.580419000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.581090000|3|7||||Rcvd Number of Completed Packets
+1796050214.581097000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.581779000|3|7||||Rcvd Number of Completed Packets
+1796050214.581787000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.582488000|3|7||||Rcvd Number of Completed Packets
+1796050214.582495000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.583192000|3|7||||Rcvd Number of Completed Packets
+1796050214.583199000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.583863000|3|7||||Rcvd Number of Completed Packets
+1796050214.583869000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.584563000|3|7||||Rcvd Number of Completed Packets
+1796050214.584569000|4|29|25|21|0x0040|Sent Connection oriented channel, LE Information frame
+1796050214.585263000|3|7||||Rcvd Number of Completed Packets
+1796050214.599161000|3|7||||Rcvd Number of Completed Packets
+1796050214.599863000|3|7||||Rcvd Number of Completed Packets
+1796050214.600538000|3|7||||Rcvd Number of Completed Packets
+1796050214.601238000|3|7||||Rcvd Number of Completed Packets
+1796050214.601952000|3|7||||Rcvd Number of Completed Packets
+1796050214.602636000|3|7||||Rcvd Number of Completed Packets
+1796050214.617886000|3|7||||Rcvd Number of Completed Packets
+1796050214.618567000|3|7||||Rcvd Number of Completed Packets
+1796050214.619263000|3|7||||Rcvd Number of Completed Packets
+1796050214.619965000|3|7||||Rcvd Number of Completed Packets
+1796050214.620662000|3|7||||Rcvd Number of Completed Packets
+1796050214.637292000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 20)
+1796050214.640068000|5|31|27|||Rcvd 
+1796050214.642845000|5|31|27|||Rcvd  [Continuation to #512]
+1796050214.645631000|5|31|27|||Rcvd  [Continuation to #512]
+1796050214.648389000|5|31|27|||Rcvd  [Continuation to #512]
+1796050214.651169000|5|31|27|||Rcvd  [Continuation to #512]
+1796050214.653942000|5|31|27|||Rcvd  [Continuation to #512]
+1796050214.656715000|5|31|27|||Rcvd  [Continuation to #512]
+1796050214.659514000|5|31|27|||Rcvd  [Continuation to #512]
+1796050214.660442000|5|10|6|218|0x0040|Rcvd Connection oriented channel, LE Information frame
+1796050214.660451000|4|16|12|8|0x0005,0x0040|Sent LE Flow Control Credit (CID: 0040, Credits: 1)
+1796050214.660888000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.660891000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.660892000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.660893000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.660894000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.660895000|4|15|11|7|0x0040|Sent Connection oriented channel, LE Information frame
+1796050214.674016000|3|7||||Rcvd Number of Completed Packets
+1796050214.674716000|3|7||||Rcvd Number of Completed Packets
+1796050214.675413000|3|7||||Rcvd Number of Completed Packets
+1796050214.676085000|3|7||||Rcvd Number of Completed Packets
+1796050214.676786000|3|7||||Rcvd Number of Completed Packets
+1796050214.681329000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.681338000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.681339000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.681340000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.681341000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.681342000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.681342000|4|24|20|16|0x0040|Sent Connection oriented channel, LE Information frame
+1796050214.681552000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.681561000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.681587000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.692943000|3|7||||Rcvd Number of Completed Packets
+1796050214.692964000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.693637000|3|7||||Rcvd Number of Completed Packets
+1796050214.693649000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.694316000|3|7||||Rcvd Number of Completed Packets
+1796050214.694325000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050214.695015000|3|7||||Rcvd Number of Completed Packets
+1796050214.695023000|4|24|20|16|0x0040|Sent Connection oriented channel, LE Information frame
+1796050214.695730000|3|7||||Rcvd Number of Completed Packets
+1796050214.696414000|3|7||||Rcvd Number of Completed Packets
+1796050214.712591000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 6)
+1796050214.713266000|3|7||||Rcvd Number of Completed Packets
+1796050214.713967000|3|7||||Rcvd Number of Completed Packets
+1796050214.714663000|3|7||||Rcvd Number of Completed Packets
+1796050214.715382000|3|7||||Rcvd Number of Completed Packets
+1796050214.716039000|3|7||||Rcvd Number of Completed Packets
+1796050214.716739000|3|7||||Rcvd Number of Completed Packets
+1796050214.717444000|3|7||||Rcvd Number of Completed Packets
+1796050214.731270000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 7)
+1796050214.731966000|3|7||||Rcvd Number of Completed Packets
+1796050214.732663000|3|7||||Rcvd Number of Completed Packets
+1796050214.733365000|3|7||||Rcvd Number of Completed Packets
+1796050214.749838000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 7)
+1796050216.626240000|5|31|27|||Rcvd 
+1796050216.628983000|5|31|27|50|0x0040|Rcvd Connection oriented channel, LE Information frame
+1796050216.629100000|4|16|12|8|0x0005,0x0040|Sent LE Flow Control Credit (CID: 0040, Credits: 1)
+1796050216.642812000|3|7||||Rcvd Number of Completed Packets
+1796050216.733398000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050216.733415000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050216.733417000|4|12|8|4|0x0040|Sent Connection oriented channel, LE Information frame
+1796050216.755360000|3|7||||Rcvd Number of Completed Packets
+1796050216.756057000|3|7||||Rcvd Number of Completed Packets
+1796050216.756737000|3|7||||Rcvd Number of Completed Packets
+1796050216.774829000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 3)
+1796050218.781453000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050218.781469000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050218.781471000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050218.781472000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050218.781474000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050218.781475000|4|31|27|23|0x0040|L2CAP LE Fragment
+1796050218.781476000|4|24|20|16|0x0040|Sent Connection oriented channel, LE Information frame
+1796050218.799150000|3|7||||Rcvd Number of Completed Packets
+1796050218.799822000|3|7||||Rcvd Number of Completed Packets
+1796050218.800525000|3|7||||Rcvd Number of Completed Packets
+1796050218.801221000|3|7||||Rcvd Number of Completed Packets
+1796050218.801923000|3|7||||Rcvd Number of Completed Packets
+1796050218.802596000|3|7||||Rcvd Number of Completed Packets
+1796050218.803298000|3|7||||Rcvd Number of Completed Packets
+1796050218.818572000|5|16|12|8|0x0005,0x0040|Rcvd LE Flow Control Credit (CID: 0040, Credits: 7)

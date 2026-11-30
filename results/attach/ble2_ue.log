@@ -1,0 +1,5 @@
+09:50:06 ble2: connecting 02:4E:52:77:BF:5D -> A0:C5:89:8D:1C:B9 PSM 0x0081
+09:50:08 ble2: [Errno 38] connect: Function not implemented; retrying in 2s
+09:50:10 ble2: connecting 02:4E:52:77:BF:5D -> A0:C5:89:8D:1C:B9 PSM 0x0081
+09:50:12 ble2: connection interval 18.75 ms
+09:50:13 ble2: up, 10.70.0.12 <-> 10.70.0.1 in netns of pid 15896, routes 192.168.70.139/32

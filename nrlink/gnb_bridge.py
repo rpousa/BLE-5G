@@ -19,6 +19,7 @@ back to the NR slots. The pool's size follows its measured load (the channel bus
 UE boards with nrlink v7 hold their staged sidelink packets until their grant.
 """
 import argparse
+import json
 import queue
 import socket
 import struct
@@ -28,13 +29,15 @@ import time
 sys.path.insert(0, __import__("os").path.dirname(__file__))
 import config  # noqa: E402
 from nrlink import (SL_GRANT, SL_POOL_ID, IT_SLBSR, IT_SLUEI, sl_bsr_parse, GREEN, BLUE, AIR_DL, AIR_POLL, AIR_UL, AIR_SLWIN, AIR_HDR, Board, Reassembler, fragments, items, MSG_HDR, NRLINK_MAGIC,  # noqa: E402
-                    NRLINK_DL_SLOT, NRLINK_UL_RESULT, IT_TB, IT_ULGRANT, IT_PUSCH, OFF, telemetry)
+                    NRLINK_DL_SLOT, NRLINK_UL_RESULT, IT_TB, IT_ULGRANT, IT_PUSCH, IT_DCI, IT_UCI, OFF, telemetry)
 
 
 class GnbBridge:
     def __init__(self, args):
         self.ues = [int(u) for u in args.ues.split(",") if u] or list(config.UES)
         self.args = args
+        self.trace = open(args.trace, "a", buffering=1) if args.trace else None
+        self.tr_tx, self.tr_rx = [], []
         self.board = Board(config.GNB_BOARD)
         print("gNB board:", self.board.ping(), flush=True)
         self.board.configure(config.RADIO_CHANNEL, config.RADIO_POWER)
@@ -86,6 +89,7 @@ class GnbBridge:
 
     def air_send(self, pkts):
         for p in pkts:
+            self.tr_tx.append(len(p))
             self.board.tx(p)
             self.stats["air_pkts"] += 1
             self.tele["air_pkts"] += 1
@@ -105,6 +109,7 @@ class GnbBridge:
             except queue.Empty:
                 continue
             self.tele["air_pkts"] += 1
+            self.tr_rx.append(len(pkt))
             if len(pkt) > 1 and pkt[1] in self.tele["ue"]:
                 self.tele["ue"][pkt[1]]["rssi"] = rssi
             got = self.reasm.add(pkt)
@@ -151,8 +156,16 @@ class GnbBridge:
             self.nr_t0 = now
             self.led_phase(GREEN, self.nr_ms)
 
+    def trace_items(self, msg):
+        """[(item type, body length, rnti)] of one nrlink message, for --trace."""
+        out = []
+        for t, body in items(msg):
+            out.append([t, len(body), struct.unpack_from("<H", body)[0] if len(body) >= 2 and t in (IT_DCI, IT_TB, IT_ULGRANT, IT_PUSCH, IT_UCI) else 0])
+        return out
+
     def handle_slot(self, msg, addr):
         t_in = time.perf_counter()
+        self.tr_tx, self.tr_rx, tr_ul = [], [], []
         _m, _t, sfn, slot, flags, _r, _n = MSG_HDR.unpack_from(msg)
         served_dl, served_ul = {}, {}
         for t, body in items(msg):
@@ -197,6 +210,8 @@ class GnbBridge:
                     self.tele["timeouts"] += 1
                     continue
                 rnti = MSG_HDR.unpack_from(ul)[5] if len(ul) >= MSG_HDR.size else 0
+                if self.trace:
+                    tr_ul.append([ue_id, rnti, len(ul), self.trace_items(ul)])
                 if rnti:
                     self.rnti_ue[rnti] = ue_id
                 for t, body in items(ul):
@@ -214,6 +229,9 @@ class GnbBridge:
                         self.tele["ue"][ue_id]["ul_bytes"] += n
                     result_items += struct.pack("<BH", t, len(body)) + body
                     n_items += 1
+        if self.trace and (self.tr_tx or self.tr_rx):
+            self.trace.write(json.dumps(dict(t=round(time.time(), 4), f=sfn, s=slot, ul=flags & 1, dl=self.trace_items(msg),
+                                             dlen=len(msg), tx=self.tr_tx, rx=self.tr_rx, ue=tr_ul), separators=(",", ":")) + "\n")
         out = MSG_HDR.pack(NRLINK_MAGIC, NRLINK_UL_RESULT, sfn, slot, 0, 0, n_items) + result_items
         self.sock.sendto(out, addr)
         self.stats["slots"] += 1
@@ -354,6 +372,8 @@ class GnbBridge:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--trace", default="", help="write one JSON line per slot that went on the air: items (type, "
+                    "length, RNTI) and every air frame's length, both ways")
     ap.add_argument("--poll-timeout", type=float, default=0.025, help="seconds to wait for a UE's answer")
     ap.add_argument("--stats", type=float, default=5.0, help="statistics period in seconds")
     ap.add_argument("--skip-empty", action="store_true", help="dynamic slotting: do not broadcast empty "

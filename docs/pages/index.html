@@ -45,7 +45,7 @@ header .built { margin-left: auto; font: 12px var(--mono); color: var(--ink-3); 
   <header>
     <h1>BLE-5G Pages</h1>
     <p>5G NR over nrlink and Bluetooth LE non-3GPP access on FRDM-MCXW72 boards, free5GC and OpenAirInterface: every page of the testbed, served from the core PC.</p>
-    <span class="built">built 26 Nov 2026, 08:13</span>
+    <span class="built">built 30 Nov 2026, 08:53</span>
   </header>
   <main class="grid">
     <a class="card" href="nrlink-two-pc-split.html">
@@ -55,7 +55,7 @@ header .built { margin-left: auto; font: 12px var(--mono); color: var(--ink-3); 
       </picture>
       <span class="txt"><span class="t">nrlink Two-PC Split</span>
         <span class="a">The whole setup over two PCs: architecture, who is connected where, latency per hop, slot schemes, packet sequences, stress tests and the NR against Bluetooth comparison.</span>
-        <span class="m">updated 12 Nov 2026</span></span>
+        <span class="m">updated 30 Nov 2026</span></span>
     </a>
     <a class="card" href="agv-testbed.html">
       <picture>
@@ -73,7 +73,7 @@ header .built { margin-left: auto; font: 12px var(--mono); color: var(--ink-3); 
       </picture>
       <span class="txt"><span class="t">AGV Relay Chain</span>
         <span class="a">Three AGVs and a gNB pole: the AGV nearest the pole talks to the gNB and relays the others over a sidelink chain, and the role moves as they drive. Simulated with the boards&#x27; measured links.</span>
-        <span class="m">updated 13 Nov 2026</span></span>
+        <span class="m">updated 30 Nov 2026</span></span>
     </a>
     <a class="card" href="agv-dual-gateway.html">
       <picture>
@@ -82,7 +82,7 @@ header .built { margin-left: auto; font: 12px var(--mono); color: var(--ink-3); 
       </picture>
       <span class="txt"><span class="t">AGV Dual Gateway</span>
         <span class="a">Two AGVs connected to the gNB as gateways, the third one sidelink hop from either and picking one per message: board runs at L1 and L2 across sidelink window widths, with a replay. Now live as a platoon with coverage by position: AGVs lose the gNB in a shielded cold store, relay through another AGV one at a time, now as a 3GPP layer-3 relay (configured thresholds, PC5-S with security, DHCPv4, a relay PDU session, QoS, Remote UE Report to the SMF), with no relayed packets lost; then gNB-scheduled sidelink (mode 1: a slice of the window per AGV, a pool for the remote); every run and what changed; how routes are picked; animated explainers of the sidelink and of the nFAPI adaptation to the boards; packet sequence, slot schemes, traffic flows; full details in an Annex.</span>
-        <span class="m">updated 25 Nov 2026</span></span>
+        <span class="m">updated 30 Nov 2026</span></span>
     </a>
     <a class="card" href="nr-tuning.html">
       <picture>
@@ -110,6 +110,15 @@ header .built { margin-left: auto; font: 12px var(--mono); color: var(--ink-3); 
       <span class="txt"><span class="t">MCXW72 HCI Flow-Control Wiring</span>
         <span class="a">How each Bluetooth board&#x27;s HCI UART is wired through a Raspberry Pi Pico with RTS/CTS flow control.</span>
         <span class="m">updated 9 Nov 2026</span></span>
+    </a>
+    <a class="card" href="subghz-link-comparison.html">
+      <picture>
+        <source srcset="thumbs/subghz-link-comparison-dark.jpg" media="(prefers-color-scheme: dark)">
+        <img src="thumbs/subghz-link-comparison-light.jpg" alt="" width="640" height="400" loading="lazy">
+      </picture>
+      <span class="txt"><span class="t">Sub-GHz Link Comparison</span>
+        <span class="a">Sub-GHz radio under the 5G core: nFAPI over the radio against a native low-power network, radio rates, and the state of the NXP UBX200 boards (TX/RX blocked pending NXP docs).</span>
+        <span class="m">updated 30 Nov 2026</span></span>
     </a>
   </main>
 </div>

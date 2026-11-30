@@ -1,0 +1,166 @@
+256780.013926 [NR_MAC] I Frame.Slot 768.0
+
+256783.922200 [NR_MAC] I Frame.Slot 896.0
+
+256785.330977 [NR_MAC] A 945.19 UE RA-RNTI 0113 TC-RNTI c7e1: initiating RA procedure for RAPID 29 with TA 0 units
+256785.330990 [NR_MAC] I UE c7e1: Sync beam index 0
+256785.336488 [NR_MAC] I UE c7e1: Msg3 scheduled at 946.17 (946.10 TDA 1) start 0 RBs 8
+256785.336498 [NR_MAC] A UE c7e1: 946.10 Generating RA-Msg2 DCI, RA RNTI 0x113, state 1, preamble_index(RAPID) 29, timing_offset = 0 (estimated distance 0.0 [m])
+256785.350801 [NR_MAC] I  946.17 PUSCH with TC_RNTI 0xc7e1 received correctly
+256785.350817 [MAC]    I [RAPROC] Received SDU for CCCH length 6 for UE c7e1
+256785.350918 [RLC]    I Activated srb0 for UE 51169
+256785.350940 [NR_RRC] I SRS configured with 1 ports
+256785.351035 [RLC]    I Added srb 1 to UE 51169
+256785.351047 [NR_MAC] I Activating scheduling Msg4 for TC_RNTI 0xc7e1 (state WAIT_Msg3)
+256785.351175 [NR_RRC] I Decoding CCCH: RNTI c7e1, payload_size 6
+256785.351219 [NR_RRC] A [--] (cellID 0, UE ID 1 RNTI c7e1) Create UE context: CU UE ID 1 DU UE ID 51169 (rnti: c7e1, random ue id 68407a05c9000000)
+256785.351231 [NR_RRC] I Adding new PCell (cell 12345678, assoc_id -1)
+256785.352523 [RRC]    I activate SRB 1 of UE 1
+256785.352595 [NR_RRC] A [DL] (cellID bc614e, UE ID 1 RNTI c7e1) Send RRC Setup
+256785.354183 [NR_MAC] I UE c7e1 Generate Msg4: feedback at  947.17, payload 157 bytes, next state nrRA_WAIT_Msg4_MsgB_ACK
+256785.370162 [NR_MAC] A  947.17 UE c7e1: Received Ack of Msg4. CBRA procedure succeeded (UE Connected)
+256785.370182 [NR_MAC] I Adding new UE context with RNTI 0xc7e1
+256785.398269 [NR_RRC] A [UL] (cellID bc614e, UE ID 1 RNTI c7e1) Received RRCSetupComplete (RRC_CONNECTED reached)
+256785.398286 [NGAP]   I Selected PLMN in the NG Initial UE Message: MCC=208 MNC=95
+256785.398327 [NGAP]   I UE 1: Selected AMF 'AMF' (assoc_id 5) through selected PLMN MCC=208 MNC=95
+256785.398351 [NGAP]   I Create UE context (ID 1) for AMF 'AMF' (assoc_id 5)
+256785.427233 [NR_RRC] A [DL] (cellID bc614e, UE ID 1 RNTI c7e1) Send DL Information Transfer [42 bytes]
+256785.489216 [NR_RRC] A [UL] (cellID bc614e, UE ID 1 RNTI c7e1) Received RRC UL Information Transfer [24 bytes]
+256785.496057 [NR_RRC] A [DL] (cellID bc614e, UE ID 1 RNTI c7e1) Send DL Information Transfer [25 bytes]
+256785.552738 [NR_RRC] A [UL] (cellID bc614e, UE ID 1 RNTI c7e1) Received RRC UL Information Transfer [60 bytes]
+256785.612358 [NGAP]   I Initial Context Setup UE RAN ID 1 UE AMF ID 2: 0 PDU session(s)
+256785.612402 [NR_RRC] A [--] (cellID bc614e, UE ID 1 RNTI c7e1) Selected security algorithms: ciphering 0, integrity 2
+256785.612438 [NR_RRC] I [UE c7e1] Saved security key 9E
+256785.618042 [NR_RRC] I UE 1 Logical Channel DL-DCCH, Generate SecurityModeCommand (bytes 3)
+256785.639415 [NR_RRC] A [UL] (cellID bc614e, UE ID 1 RNTI c7e1) Received Security Mode Complete
+256785.639506 [NR_RRC] I UE 1: Logical Channel DL-DCCH, Generate NR UECapabilityEnquiry for band 78 (bytes 8, xid 1)
+256785.693153 [NR_RRC] A [UL] (cellID bc614e, UE ID 1 RNTI c7e1) Received UE capabilities
+256785.693196 [NR_RRC] I Send message to ngap: NGAP_UE_CAPABILITIES_IND
+256785.693229 [NR_RRC] A [DL] (cellID bc614e, UE ID 1 RNTI c7e1) Send DL Information Transfer [51 bytes]
+256785.693243 [NR_RRC] I Send message to sctp: NGAP_InitialContextSetupResponse
+256785.743011 [NR_RRC] A [UL] (cellID bc614e, UE ID 1 RNTI c7e1) Received RRC UL Information Transfer [13 bytes]
+256785.743660 [NR_RRC] A [DL] (cellID bc614e, UE ID 1 RNTI c7e1) Send DL Information Transfer [40 bytes]
+256785.751517 [NR_RRC] A [UL] (cellID bc614e, UE ID 1 RNTI c7e1) Received RRC UL Information Transfer [43 bytes]
+256785.767638 [NR_RRC] A [UL] (cellID bc614e, UE ID 1 RNTI c7e1) Received RRC UL Information Transfer [40 bytes]
+256785.841511 [NGAP]   I PDUSESSIONSetup initiating message
+256785.841688 [NR_RRC] I UE 1: received PDU Session Resource Setup Request
+256785.841714 [NR_RRC] I UE 1: added QoS flow with QFI=1, total number of QoS flows = 1
+256785.841719 [NR_RRC] I Added PDU Session 1, (total nb of sessions = 1)
+256785.841725 [NR_RRC] I UE 1: created new DRB 1 for QFI 1 (5QI 9)
+256785.841728 [NR_RRC] I UE 1: assigned DRB 1 to QFI 1 (5QI 9) in PDU session 1
+256785.841919 [NR_RRC] I PDU Session to Setup: PDU Session ID=1, incoming TEID=0x00000006, Addr=192.168.70.133
+256785.841936 [NR_RRC] A [--] (cellID bc614e, UE ID 1 RNTI c7e1) selecting CU-UP ID 3584 based on exact NSSAI match (1:0x010203)
+256785.841941 [RRC]    I UE 1 associating to CU-UP assoc_id -1 out of 1 CU-UPs
+256785.842006 [E1AP]   I UE 1: set up PDU session ID 1 (1 bearers)
+256785.842014 [SDAP]   I Creating SDAP entity ue_id=1 pdu_session_id=1
+256785.842017 [SDAP]   I Default DRB for the created SDAP entity: DRB 1 
+256785.842032 [PDCP]   I Added DRB 1 to UE ID 1
+256785.842040 [GTPU]   I N3 GTP-U tunnel: PDUSession=1/UL TEID=0x00000006
+256785.842048 [GTPU]   I [83] UE ID 1: Create tunnel TEID incoming 0x4874c535 outgoing 0x6 to remote IPv4 192.168.70.133, IPv6 ::, port 2152
+256785.842580 [RRC]    I activate SRB 2 of UE 1
+256785.842913 [RLC]    I Added srb 2 to UE 51169
+256785.842956 [RLC]    I Added drb 1 to UE 51169
+256785.842964 [RLC]    I Added DRB to UE 51169
+256785.843053 [RRC]    I UE 1 trigger UE context setup request with 1 DRBs
+256785.843139 [E1AP]   I UE 1: updating PDU session ID 1 (0 setup, 1 modify bearers)
+256785.843148 [PDCP]   I DRB 1 re-established
+256785.843493 [NR_RRC] I PDU Session New: status to ESTABLISH for PDU Session 1 
+256785.843547 [NR_RRC] A [DL] (cellID bc614e, UE ID 1 RNTI c7e1) Generate RRCReconfiguration (bytes 286, xid 0)
+256785.843568 [NR_RRC] I Received E1AP Bearer Context Modification Response for UE CU-CP ID 1
+256785.843573 [RRC]    I UE 1: PDU session ID 1 modified 1 bearers, setup 0 bearers
+256785.864730 [NR_MAC] W Received ACK for RRCReconfiguration, but nothing to apply!
+256785.873348 [NR_RRC] A [UL] (cellID bc614e, UE ID 1 RNTI c7e1) Received RRCReconfigurationComplete
+256785.873430 [NR_RRC] I PDU Session Setup: ID=1, outgoing TEID=0x4874c535, Addr=192.168.70.140
+256785.873438 [NR_RRC] I NGAP_PDUSESSION_SETUP_RESP: sending the message
+256785.873631 [NR_MAC] I DU received confirmation of successful RRC Reconfiguration
+256785.873686 [NR_RRC] W NR-DC: UE 1: no NR-DC combination found, NR-DC will not be activated
+256785.910815 [NGAP]   I PDUSESSIONSetup initiating message
+256785.911523 [NR_RRC] I UE 1: received PDU Session Resource Setup Request
+256785.911551 [NR_RRC] I UE 1: added QoS flow with QFI=1, total number of QoS flows = 1
+256785.911556 [NR_RRC] I Added PDU Session 2, (total nb of sessions = 2)
+256785.911562 [NR_RRC] I UE 1: created new DRB 2 for QFI 1 (5QI 9)
+256785.911566 [NR_RRC] I UE 1: assigned DRB 2 to QFI 1 (5QI 9) in PDU session 2
+256785.911649 [NR_RRC] I PDU Session to Setup: PDU Session ID=2, incoming TEID=0x0000000a, Addr=192.168.70.133
+256785.911670 [RRC]    I UE 1 using CU-UP assoc_id -1
+256785.911681 [E1AP]   I UE 1: set up PDU session ID 2 (1 bearers)
+256785.911691 [SDAP]   I Creating SDAP entity ue_id=1 pdu_session_id=2
+256785.911697 [SDAP]   I Default DRB for the created SDAP entity: DRB 2 
+256785.911710 [PDCP]   I Added DRB 2 to UE ID 1
+256785.911719 [GTPU]   I N3 GTP-U tunnel: PDUSession=2/UL TEID=0x0000000a
+256785.911730 [GTPU]   I [83] UE ID 1: Create tunnel TEID incoming 0x7c49b814 outgoing 0xa to remote IPv4 192.168.70.133, IPv6 ::, port 2152
+256785.912041 [RLC]    I Added drb 2 to UE 51169
+256785.912059 [RLC]    I Added DRB to UE 51169
+256785.912069 [NR_MAC] I UE c7e1: received capabilities, updating CellGroupConfig
+256785.912077 [NR_MAC] I UE c7e1: include CellGroupConfig in DU to CU transfer IE (query 1)
+256785.912172 [NR_RRC] I UE 1 trigger UE Context Modification Request (DRBs to setup: 1, DRBs to release: 0)
+256785.912353 [E1AP]   I UE 1: updating PDU session ID 2 (0 setup, 1 modify bearers)
+256785.912606 [NR_RRC] I PDU Session New: status to ESTABLISH for PDU Session 2 
+256785.912656 [NR_RRC] A [DL] (cellID bc614e, UE ID 1 RNTI c7e1) Generate RRCReconfiguration (bytes 302, xid 1)
+256785.912686 [NR_RRC] I Received E1AP Bearer Context Modification Response for UE CU-CP ID 1
+256785.912691 [RRC]    I UE 1: PDU session ID 2 modified 1 bearers, setup 0 bearers
+256785.945304 [NR_MAC] W Received ACK for RRCReconfiguration, but nothing to apply!
+256785.962370 [NR_RRC] A [UL] (cellID bc614e, UE ID 1 RNTI c7e1) Received RRCReconfigurationComplete
+256785.962421 [NR_RRC] I PDU Session Setup: ID=2, outgoing TEID=0x7c49b814, Addr=192.168.70.140
+256785.962427 [NR_RRC] I NGAP_PDUSESSION_SETUP_RESP: sending the message
+256785.962652 [NR_MAC] I DU received confirmation of successful RRC Reconfiguration
+256785.962703 [NR_RRC] W NR-DC: UE 1: no NR-DC combination found, NR-DC will not be activated
+256787.585831 [NR_MAC] I Frame.Slot 0.0
+UE RNTI c7e1 CU-UE-ID 1 in-sync PH 48 dB PCMAX 20 dBm, average RSRP -43 (9 meas)
+UE c7e1: dlsch_rounds 17/0/0/0, dlsch_errors 0, pucch0_DTX 0 (SNR 15.0+0.0) RSSI -128.0, BLER 0.09000 MCS (0) 0 (Qm 2) CCE fail 15
+UE c7e1: ulsch_rounds 248/0/0/0, ulsch_errors 0, ulsch_DTX 0, BLER 0.04783 MCS (0) 1 (Qm 2 deltaMCS 0) NPRB 5 SNR 20.0 (+0.0) RSSI -128.0 CCE fail 0
+UE c7e1: LCID 1,2,4,5, goodput DL    0.00 UL    0.02 Mbps
+
+256791.165834 [NR_MAC] I Frame.Slot 128.0
+UE RNTI c7e1 CU-UE-ID 1 in-sync PH 48 dB PCMAX 20 dBm, average RSRP -43 (16 meas)
+UE c7e1: dlsch_rounds 20/0/0/0, dlsch_errors 0, pucch0_DTX 0 (SNR 15.0+0.0) RSSI -128.0, BLER 0.06561 MCS (0) 0 (Qm 2) CCE fail 15
+UE c7e1: ulsch_rounds 635/0/0/0, ulsch_errors 0, ulsch_DTX 0, BLER 0.01216 MCS (0) 2 (Qm 2 deltaMCS 0) NPRB 5 SNR 20.0 (+0.0) RSSI -128.0 CCE fail 0
+UE c7e1: LCID 1,2,4,5, goodput DL    0.00 UL    0.04 Mbps
+
+256794.875524 [NR_MAC] I Frame.Slot 256.0
+UE RNTI c7e1 CU-UE-ID 1 in-sync PH 48 dB PCMAX 20 dBm, average RSRP -43 (16 meas)
+UE c7e1: dlsch_rounds 21/0/0/0, dlsch_errors 0, pucch0_DTX 0 (SNR 15.0+0.0) RSSI -128.0, BLER 0.05905 MCS (0) 0 (Qm 2) CCE fail 15
+UE c7e1: ulsch_rounds 1019/2/0/0, ulsch_errors 0, ulsch_DTX 2, BLER 0.00309 MCS (0) 2 (Qm 2 deltaMCS 0) NPRB 5 SNR 20.0 (+0.0) RSSI -128.0 CCE fail 0
+UE c7e1: LCID 1,2,4,5, goodput DL    0.00 UL    0.05 Mbps
+
+256798.983388 [NR_MAC] I Frame.Slot 384.0
+UE RNTI c7e1 CU-UE-ID 1 in-sync PH 48 dB PCMAX 20 dBm, average RSRP -43 (16 meas)
+UE c7e1: dlsch_rounds 24/0/0/0, dlsch_errors 0, pucch0_DTX 0 (SNR 15.0+0.0) RSSI -128.0, BLER 0.04783 MCS (0) 0 (Qm 2) CCE fail 15
+UE c7e1: ulsch_rounds 1407/2/0/0, ulsch_errors 0, ulsch_DTX 2, BLER 0.00296 MCS (0) 2 (Qm 2 deltaMCS 0) NPRB 5 SNR 20.0 (+0.0) RSSI -128.0 CCE fail 0
+UE c7e1: LCID 1,2,4,5, goodput DL    0.00 UL    0.05 Mbps
+
+256803.037146 [NR_MAC] I Frame.Slot 512.0
+UE RNTI c7e1 CU-UE-ID 1 in-sync PH 48 dB PCMAX 20 dBm, average RSRP -43 (16 meas)
+UE c7e1: dlsch_rounds 25/0/0/0, dlsch_errors 0, pucch0_DTX 0 (SNR 15.0+0.0) RSSI -128.0, BLER 0.04305 MCS (0) 0 (Qm 2) CCE fail 15
+UE c7e1: ulsch_rounds 1791/2/0/0, ulsch_errors 0, ulsch_DTX 2, BLER 0.00075 MCS (0) 2 (Qm 2 deltaMCS 0) NPRB 5 SNR 20.0 (+0.0) RSSI -128.0 CCE fail 0
+UE c7e1: LCID 1,2,4,5, goodput DL    0.00 UL    0.06 Mbps
+
+256807.092330 [NR_MAC] I Frame.Slot 640.0
+UE RNTI c7e1 CU-UE-ID 1 in-sync PH 48 dB PCMAX 20 dBm, average RSRP -43 (16 meas)
+UE c7e1: dlsch_rounds 27/0/0/0, dlsch_errors 0, pucch0_DTX 0 (SNR 15.0+0.0) RSSI -128.0, BLER 0.03487 MCS (0) 0 (Qm 2) CCE fail 15
+UE c7e1: ulsch_rounds 2175/2/0/0, ulsch_errors 0, ulsch_DTX 2, BLER 0.00019 MCS (0) 2 (Qm 2 deltaMCS 0) NPRB 5 SNR 20.0 (+0.0) RSSI -128.0 CCE fail 0
+UE c7e1: LCID 1,2,4,5, goodput DL    0.00 UL    0.06 Mbps
+
+256811.139178 [NR_MAC] I Frame.Slot 768.0
+UE RNTI c7e1 CU-UE-ID 1 in-sync PH 48 dB PCMAX 20 dBm, average RSRP -43 (16 meas)
+UE c7e1: dlsch_rounds 28/0/0/0, dlsch_errors 0, pucch0_DTX 0 (SNR 15.0+0.0) RSSI -128.0, BLER 0.03138 MCS (0) 0 (Qm 2) CCE fail 15
+UE c7e1: ulsch_rounds 2559/2/0/0, ulsch_errors 0, ulsch_DTX 2, BLER 0.00005 MCS (0) 2 (Qm 2 deltaMCS 0) NPRB 5 SNR 20.0 (+0.0) RSSI -128.0 CCE fail 0
+UE c7e1: LCID 1,2,4,5, goodput DL    0.00 UL    0.06 Mbps
+
+256815.093220 [NR_MAC] I Frame.Slot 896.0
+UE RNTI c7e1 CU-UE-ID 1 in-sync PH 48 dB PCMAX 20 dBm, average RSRP -43 (16 meas)
+UE c7e1: dlsch_rounds 31/0/0/0, dlsch_errors 0, pucch0_DTX 0 (SNR 15.0+0.0) RSSI -128.0, BLER 0.02542 MCS (0) 0 (Qm 2) CCE fail 15
+UE c7e1: ulsch_rounds 2945/2/0/0, ulsch_errors 0, ulsch_DTX 2, BLER 0.00001 MCS (0) 2 (Qm 2 deltaMCS 0) NPRB 5 SNR 20.0 (+0.0) RSSI -128.0 CCE fail 0
+UE c7e1: LCID 1,2,4,5, goodput DL    0.00 UL    0.06 Mbps
+
+256818.653467 [NR_MAC] I Frame.Slot 0.0
+UE RNTI c7e1 CU-UE-ID 1 in-sync PH 48 dB PCMAX 20 dBm, average RSRP -43 (16 meas)
+UE c7e1: dlsch_rounds 33/0/0/0, dlsch_errors 0, pucch0_DTX 0 (SNR 15.0+0.0) RSSI -128.0, BLER 0.02059 MCS (0) 0 (Qm 2) CCE fail 15
+UE c7e1: ulsch_rounds 3329/2/0/0, ulsch_errors 0, ulsch_DTX 2, BLER 0.00000 MCS (0) 2 (Qm 2 deltaMCS 0) NPRB 5 SNR 20.0 (+0.0) RSSI -128.0 CCE fail 0
+UE c7e1: LCID 1,2,4,5, goodput DL    0.00 UL    0.06 Mbps
+
+256822.219199 [NR_MAC] I Frame.Slot 128.0
+UE RNTI c7e1 CU-UE-ID 1 in-sync PH 48 dB PCMAX 20 dBm, average RSRP -43 (16 meas)
+UE c7e1: dlsch_rounds 34/0/0/0, dlsch_errors 0, pucch0_DTX 0 (SNR 15.0+0.0) RSSI -128.0, BLER 0.01853 MCS (0) 0 (Qm 2) CCE fail 15
+UE c7e1: ulsch_rounds 3713/2/0/0, ulsch_errors 0, ulsch_DTX 2, BLER 0.00000 MCS (0) 2 (Qm 2 deltaMCS 0) NPRB 5 SNR 20.0 (+0.0) RSSI -128.0 CCE fail 0
+UE c7e1: LCID 1,2,4,5, goodput DL    0.00 UL    0.06 Mbps
+
