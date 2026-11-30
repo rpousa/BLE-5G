@@ -15,7 +15,7 @@ from runs_routes import RH_CSS, ROUTES, run_history  # noqa: E402
 
 S = os.path.dirname(os.path.abspath(__file__))  # dual_findings.html lives next to this script
 P = os.path.expanduser("~/BLE-5G/docs/pages")
-R = os.path.expanduser("~/BLE-5G/results/agv_chain")
+R = os.path.expanduser("~/BLE-5G/sidelink-agv/results/agv_chain")
 chain = open(f"{P}/agv-relay-chain.html", encoding="utf-8").read()
 CH_RUNS = json.load(open(f"{P}/agv-chain-runs.json"))
 

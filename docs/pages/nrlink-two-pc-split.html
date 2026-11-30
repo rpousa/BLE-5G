@@ -838,7 +838,7 @@ svg .lat { font-family: var(--mono); font-size: 10.5px; font-weight: 600; fill: 
         <li><b>No HARQ feedback.</b> Both steps run with PSFCH off (the release's known decode errors with PSFCH on), so the bridges' stop-and-wait resend is what keeps the link lossless.</li>
         <li><b>Rerun.</b> On the UE PC, stop <code>ue_bridge</code> 1 and 2, then <code>bash ~/oai/sl-5g-nr/sl_board_restart.sh</code> and <code>sl_measure.sh</code>. Afterwards restart <code>ue_bridge</code> 1 and 2; if nrUE1/2 exited meanwhile (an OAI assertion when they drop to idle), <code>docker start oai-nrue1 oai-nrue2</code> and restart <code>agv-fwd-nr1/2</code>.</li>
       </ol>
-      <span class="hint">In the repository, <code>results/sidelink/</code>: <code>STEP_A.md</code> and its logs; <code>stepB/STEP_B.md</code>, <code>nrlink_sl.c</code>, <code>sl-tree-hooks.patch</code>, the run scripts and logs; <code>nrlink/sl_bridge.py</code>.</span>
+      <span class="hint">In the repository, <code>sidelink-agv/results/sidelink/</code>: <code>STEP_A.md</code> and its logs; <code>stepB/STEP_B.md</code>, <code>nrlink_sl.c</code>, <code>sl-tree-hooks.patch</code>, the run scripts and logs; <code>nrlink/sl_bridge.py</code>.</span>
     </div>
   </section>
 

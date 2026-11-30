@@ -9,5 +9,5 @@ the Remote UE report of TS 24.501 8.3.19 to the SMF:
   for that PDU session (the relay session, DNN relay);
 - the Remote UE report response (8.3.20) from the SMF, in a DL NAS transport, is logged and echoed back to the sender.
 
-The SMF side is in `deploy/free5gc/smf-rur`. Build: apply the patch, then in the builder image
+The SMF side is in `sidelink-agv/deploy/smf-rur`. Build: apply the patch, then in the builder image
 `docker run --rm -v $PWD:/oai-ran -w /oai-ran/build_nrlink --entrypoint sh ran-base:local -c "ninja nr-uesoftmodem"`.

@@ -1,7 +1,14 @@
 # BLE-5G: a 5G standalone network whose radio links are NXP FRDM-MCXW72 boards
 
 This repository is the complete work of the **nrlink** project: a 5G SA network (OpenAirInterface RAN,
-free5GC core) in which no 5G radio is used. Every air interface is a 2.4 GHz link between NXP FRDM-MCXW72 boards:
+free5GC core) in which no 5G radio is used. It holds two experiments on the same boards and PCs:
+
+| Experiment | Dates | Where |
+|---|---|---|
+| **1. Two NR UEs over nFAPI and two Bluetooth LE non-3GPP UEs** (this README) | 30 Oct – 11 Nov 2026 | `docs/`, `results/`, and the shared trees below |
+| **2. Three AGVs over NR sidelink**: OAI PC5 between the AGVs in gNB-granted windows, mode 1 / mode 2, layer-3 UE-to-network relay | 11 – 26 Nov 2026 | [`sidelink-agv/`](sidelink-agv/README.md), and the sidelink parts of the shared trees listed there |
+
+The rest of this README describes experiment 1. Every air interface is a 2.4 GHz link between NXP FRDM-MCXW72 boards:
 
 1. **3GPP access over GenFSK ("nrlink").** OAI's gNB and nrUEs run unchanged from MAC upward. Their L1 is
    emulated at the FAPI boundary, and each slot's MIB, DCIs and transport blocks travel over the air between
@@ -56,8 +63,9 @@ the two PCs and running each experiment. The wiring of the Pico bridges is in [d
 | `deploy/` | docker compose files and configs: OAI RAN, free5GC + N3IWF, n3iwues | `~/oai/deploy/` |
 | `nxp-tools/` | board tools (flash, reset, HCI probe) and the Raspberry Pi Pico bridge (`pico/`) | `~/nxp/` |
 | `free5gc/` | gtp5g kernel module install script | `~/free5gc/` |
-| `results/` | raw results: stress test, factory runs, NR against Bluetooth (`compare/`), AGV testbed (`agv/`), NR tuning (`nr_tuning/`), hci_bb load tests | |
-| `docs/` | reproduction guide, hardware, results, history, the published pages | |
+| `results/` | experiment 1 raw results: stress test, factory runs, NR against Bluetooth (`compare/`), AGV testbed (`agv/`), NR tuning (`nr_tuning/`), hci_bb load tests | |
+| `docs/` | experiment 1: reproduction guide, hardware, results, history; the published pages of both experiments (`docs/pages/`) | |
+| `sidelink-agv/` | experiment 2 (three AGVs over NR sidelink): its README, results, raw logs, page generator and the SMF / nrUE Remote UE Report patches | |
 
 ## Where the code is
 
@@ -74,5 +82,6 @@ Build the firmware with `firmware/build.sh nrlink` or `firmware/build.sh hci_bb`
 
 ## History
 
-The commits follow the order in which the work was done, from 30 Oct to 11 Nov 2026. See [docs/HISTORY.md](docs/HISTORY.md),
+The commits follow the order in which the work was done: experiment 1 from 30 Oct to 11 Nov 2026 (branch `main`), experiment 2
+from 11 Nov on (branch `sidelink`). See [docs/HISTORY.md](docs/HISTORY.md),
 including how the history was put together.
