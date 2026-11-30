@@ -2,12 +2,12 @@
 # Core PC, run as root (idempotent): route the non-3GPP UEs to the N3IWF (192.168.70.139).
 #   sudo ./core_routing.sh          forwarding + Bluetooth tun interfaces (ble+) <-> demo-oai
 #   sudo ./core_routing.sh --lan    also the interim test: UE PC n3iwue subnet 192.168.72.0/24 (routed via
-#                                   the UE PC 192.168.10.232, no NAT) over the LAN interface <-> demo-oai; the UE PC runs ue_routing.sh
+#                                   the UE PC 192.168.10.235, no NAT) over the LAN interface <-> demo-oai; the UE PC runs ue_routing.sh
 #   sudo ./core_routing.sh --off    remove all of these rules again
 # Needs docker running (it creates the DOCKER-USER chain). Not persistent across reboots.
 set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "run with sudo" >&2; exit 1; }
-UE_PC=192.168.10.232 UE_NET=192.168.72.0/24 BR=demo-oai
+UE_PC=192.168.10.235 UE_NET=192.168.72.0/24 BR=demo-oai
 LAN=$(ip route get "$UE_PC" | grep -oP 'dev \K\S+')   # interface towards the UE PC
 iptables -nL DOCKER-USER >/dev/null 2>&1 || { echo "no DOCKER-USER chain: start docker first" >&2; exit 1; }
 RULES=("-i ble+ -o $BR -j ACCEPT" "-i $BR -o ble+ -j ACCEPT")

@@ -53,7 +53,7 @@
 #     all   everything on this PC (the original single-PC setup)
 #     core  core PC: free5GC + N3IWF, gNB board bridge, VNF, PNF, reference docker n3iwue, Bluetooth
 #           access point for the non-3GPP UEs; no nrUEs, no dashboard; gNB telemetry goes to the UE PC
-#           dashboard (NRLINK_TELEMETRY, default the UE PC 192.168.10.232:8091)
+#           dashboard (NRLINK_TELEMETRY, default the UE PC 192.168.10.235:8091)
 #     ue    UE PC: UE1 eMBB + UE2 URLLC boards and nrUEs (to the core PC gNB over the air), non-3GPP UEs
 #           n3iwue1/2 (IMSI 041/042) to the core PC N3IWF
 #   --transport lan|ble  (--role ue) how n3iwue1/2 reach the N3IWF: the interim LAN path (default; sudo ue_routing.sh
@@ -80,7 +80,7 @@ else dk() { sg docker -c "docker $(printf '%q ' "$@")"; }; fi
 CORE=free5gc
 ROLE=all
 CORE_PC=192.168.10.223   # claudepc: free5GC + N3IWF, gNB board, Bluetooth access point (hci0)
-UE_PC=192.168.10.232     # claudepc2: nrUE boards, Bluetooth (hci_bb) boards, n3iwues
+UE_PC=192.168.10.235     # claudepc2: nrUE boards, Bluetooth (hci_bb) boards, n3iwues
 BLE_LINK=$HERE/ble_ip_link.py   # Bluetooth LE L2CAP <-> tun link for the non-3GPP UEs (from the UE PC session)
 S=0; T=8
 step() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
