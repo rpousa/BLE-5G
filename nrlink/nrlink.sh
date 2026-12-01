@@ -112,6 +112,10 @@ stop_proc() {    # stop_proc <name>: TERM, then KILL after 5 s
   rm -f "$f"
 }
 alive() { [ -f "$PID/$1.pid" ] && kill -0 "$(cat "$PID/$1.pid")" 2>/dev/null; }
+watchdog_start() {   # watchdog_start core|ue: live_watchdog.sh restarts crashed OAI containers while the demo runs
+  alive live_watchdog && return 0
+  start_proc live_watchdog "$HERE/live_watchdog.sh" "$1"; ok "watchdog: restarts crashed OAI containers (log $LOG/live_watchdog.log)"
+}
 
 nstep() { step "$((++S))/$T $*"; }
 
@@ -152,7 +156,7 @@ live_start() {
   step "live experiment: $SCN ($r PC)"
   case "$r" in
     core)
-      if alive live_server; then ok "live server already running (pid $(cat "$PID/live_server.pid")); live restart to change the scenario"; return 0; fi
+      if alive live_server; then ok "live server already running (pid $(cat "$PID/live_server.pid")); live restart to change the scenario"; watchdog_start core; return 0; fi
       pkill -f "[f]actory_live2\.py" 2>/dev/null; pkill -f "[f]actory_live\.py" 2>/dev/null; pkill -f "[c]amsrc --truth" 2>/dev/null
       pkill -f "[a]gv_live\.py" 2>/dev/null; pkill -f "[a]gv_chain_live\.py" 2>/dev/null
       if [ "$SCN" = chain ] || [ "$SCN" = dual ] || [ "$SCN" = cover ]; then
@@ -160,6 +164,7 @@ live_start() {
         mkdir -p "$LOG/agvc"
         start_proc live_server python3 -u apps/agv_chain_live.py --http 8090 --page "agv_${SCN}_live.html"
         wait_for 20 "live page on :8090" curl -sf -o /dev/null http://127.0.0.1:8090/
+        watchdog_start core
         ok "http://$CORE_PC:8090/  (AGV $(case "$SCN" in dual) echo dual gateway ;; cover) echo coverage relay ;; *) echo relay chain ;; esac); start the UE PC side now)"
         return 0
       elif [ "$SCN" = agv ]; then
@@ -176,7 +181,7 @@ live_start() {
       wait_for 20 "live pages on :8090" curl -sf -o /dev/null http://127.0.0.1:8090/arch
       ok "http://$CORE_PC:8090/  ($SCN)   http://$CORE_PC:8090/arch  (architecture)" ;;
     ue)
-      if alive live_agent; then ok "live agent already running (pid $(cat "$PID/live_agent.pid")); live restart to change the scenario"; return 0; fi
+      if alive live_agent; then ok "live agent already running (pid $(cat "$PID/live_agent.pid")); live restart to change the scenario"; watchdog_start ue; return 0; fi
       pkill -f "[f]actory2\.py agent" 2>/dev/null; pkill -f "[f]actory_dl\.py agent" 2>/dev/null; pkill -f "[a]gv\.py ue" 2>/dev/null
       pkill -f "[a]gv_chain\.py ue" 2>/dev/null
       if [ "$SCN" = chain ] || [ "$SCN" = dual ] || [ "$SCN" = cover ]; then
@@ -201,7 +206,8 @@ live_start() {
         mkdir -p "$LOG/factory/live2"
         start_proc live_agent python3 -u apps/factory2.py agent --core "$CORE_PC"
       fi
-      sleep 2; alive live_agent && ok "$SCN: UE side feeding the core PC $CORE_PC:5300" || die "live agent exited (log $LOG/live_agent.log)" ;;
+      sleep 2; alive live_agent && ok "$SCN: UE side feeding the core PC $CORE_PC:5300" || die "live agent exited (log $LOG/live_agent.log)"
+      case "$SCN" in chain|dual|cover) watchdog_start ue ;; esac ;;
     *) printf '   skipped: the live pages need the two-PC split (core and UE PC)\n' ;;
   esac
 }
@@ -209,10 +215,10 @@ live_stop() {
   local r c; r=$(live_role)
   step "live pages ($r PC)"
   case "$r" in
-    core) stop_proc live_server; pkill -f "[f]actory_live2\.py" 2>/dev/null; pkill -f "[c]amsrc --truth" 2>/dev/null
+    core) stop_proc live_watchdog; stop_proc live_server; pkill -f "[f]actory_live2\.py" 2>/dev/null; pkill -f "[c]amsrc --truth" 2>/dev/null
           pkill -f "[a]gv_live\.py" 2>/dev/null; pkill -f "[a]gv_chain_live\.py" 2>/dev/null
           for c in $LIVE_SIDECARS_CORE agvc-edge; do dk rm -f "$c" >/dev/null 2>&1; done ;;
-    ue)   stop_proc live_agent; pkill -f "[f]actory2\.py agent" 2>/dev/null; pkill -f "[a]gv\.py ue" 2>/dev/null
+    ue)   stop_proc live_watchdog; stop_proc live_agent; pkill -f "[f]actory2\.py agent" 2>/dev/null; pkill -f "[a]gv\.py ue" 2>/dev/null
           for c in $LIVE_SIDECARS_UE; do dk rm -f "$c" >/dev/null 2>&1; done
           if pkill -f "[a]gv_chain\.py ue" 2>/dev/null || [ -n "$(dk ps -q --filter name=agvc-)" ]; then
             # the chain: its forwarders and sidelink UEs go; nrUE1-3 are only stopped (pre-created containers)
@@ -227,9 +233,11 @@ live_status() {
   local r; r=$(live_role); live_scenario
   printf 'scenario      %s %s\n' "$SCN" "$SCN_OPTS"
   case "$r" in
-    core) alive live_server && printf 'live server   running (pid %s)  http://%s:8090/  /arch\n' "$(cat "$PID/live_server.pid")" "$CORE_PC" \
+    core) alive live_watchdog && printf 'watchdog      running (log %s)\n' "$LOG/live_watchdog.log" || printf 'watchdog      stopped\n'
+          alive live_server && printf 'live server   running (pid %s)  http://%s:8090/  /arch\n' "$(cat "$PID/live_server.pid")" "$CORE_PC" \
             || printf 'live server   stopped\n'; c="$LIVE_SIDECARS_CORE agvc-edge" ;;
-    ue)   alive live_agent && printf 'live agent    running (pid %s) -> %s\n' "$(cat "$PID/live_agent.pid")" "$CORE_PC" || printf 'live agent    stopped\n'
+    ue)   alive live_watchdog && printf 'watchdog      running (log %s)\n' "$LOG/live_watchdog.log" || printf 'watchdog      stopped\n'
+          alive live_agent && printf 'live agent    running (pid %s) -> %s\n' "$(cat "$PID/live_agent.pid")" "$CORE_PC" || printf 'live agent    stopped\n'
           c="$LIVE_SIDECARS_UE $(dk ps -a --format '{{.Names}}' | grep '^agvc-' | tr '\n' ' ')" ;;
     *) printf 'live pages need the two-PC split\n'; return ;;
   esac
