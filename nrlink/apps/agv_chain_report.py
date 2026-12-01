@@ -167,8 +167,10 @@ def main():
                   hops=[[round(m["t"] - tb, 3), m["a"], m["b"], m["f"]] for m in hops],
                   summary=summ, level=start["level"], window_ms=start["window_ms"], uu=start.get("uu", "fleet"),
                   topology=start.get("topology", "chain"), pick=start.get("pick"),
+                  # attaching from coverage until that AGV's next attach result or coverage change, whichever comes first
                   att=[[round(c["t"] - tb, 2), c["agv"],
-                        next((round(m["t"] - tb, 2) for m in att if m["agv"] == c["agv"] and m.get("ok") and m["t"] >= c["t"]), None)]
+                        next((round(m["t"] - tb, 2) for m in ctl if m.get("agv") == c["agv"] and m["t"] > c["t"]
+                              and (m["k"] == "attach" or m["k"] == "cov")), None)]
                        for c in covs])
         if start.get("sl_mode1"):
             # mode 1 every 5 s: [t, windows/s, mean window ms, [[mode, grants, packets, granted ms, used ms, staged] per AGV]]

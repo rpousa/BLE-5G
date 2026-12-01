@@ -50,6 +50,12 @@ COLD_DB, COLD_RAMP_M = 32.0, 3.0
 Q_SWITCH, Q_RLF = -100.0, -110.0       # dBm
 
 
+def settle_s(args, u):
+    """How long a UE's session must have been up before its AGV sends on it again: a new attach waits --egress-settle,
+    a re-established session (same PDU session, address and bearers) only --reest-settle."""
+    return getattr(args, "reest_settle", args.egress_settle) if u.get("how") == "re-established" else args.egress_settle
+
+
 def rsrp(x, y):
     d = max(1.0, math.dist((x, y), POLE))
     depth = min(x - COLD[0], y - COLD[1], COLD[2] - x, COLD[3] - y)
@@ -60,7 +66,7 @@ SEGL = [math.dist(a, b) for a, b in SEGS]
 LOOP = sum(SEGL)
 VS = [sum(SEGL[:i]) for i in range(len(SEGL))]
 CPS = [VS[v] for v in CPV]
-V_MAX, ACC, DEC, GAP_M = 1.8, 0.6, 1.0, 3.0   # m/s (1.2 until 25 Nov), m/s², m/s², m
+V_MAX, ACC, DEC, GAP_M = 3.6, 1.2, 2.0, 3.0   # m/s (1.2 until 25 Nov, 1.8 until 1 Dec), m/s², m/s², m: twice as fast, same motion profile
 LEVELS = {"L1": (1, 5), "L2": (2, 10), "L3": (4, 20)}     # LiDAR Hz, detections Hz
 NAMES = "ABC"
 WAITING = ("starting", "reest")                          # a UE's phases while it has no session yet
@@ -865,7 +871,7 @@ class PerAgvUu(Controller):
             # a UE that has just attached starts at MCS 0 and some of its first grants fail: leave the traffic on a UE
             # that has been up for a while, if there is one, until it has settled
             now = time.time()
-            settled = [i for i in up if now - self.ues[i]["t"].get("up", 0) >= self.args.egress_settle]
+            settled = [i for i in up if now - self.ues[i]["t"].get("up", 0) >= settle_s(self.args, self.ues[i])]
             new = settled[0] if settled else (self.egress if self.egress in up else (up[0] if up else None))
         else:
             new = self.chain[0] if self.chain[0] in up else None
@@ -1048,6 +1054,8 @@ class PerAgvUu(Controller):
         u = self.ues[i]
         u["phase"] = "up"
         u["t"]["up"] = time.time()
+        u["how"] = how
+        u["pref"] = False                              # CoverL3: set when the gNB beat the sidelink, see L3Relay.ready
         r = self.rel(u)
         self.log("attach", agv=i, ue=i + 1, ok=True, ip=ip, how=how, **r)
         print(f"{time.strftime('%T')} AGV {NAMES[i]}: nrUE{i + 1} {how}{', ' + ip if ip else ''}, session up {r.get('up', 0):.2f} s "
@@ -1305,7 +1313,7 @@ class DualGw:
 
     def ready(self, i, now=None):
         u = self.ues[i]
-        return u["phase"] == "up" and (now or time.time()) - u["t"].get("up", 0) >= self.args.egress_settle
+        return u["phase"] == "up" and (now or time.time()) - u["t"].get("up", 0) >= settle_s(self.args, u)
 
     def beacon_info(self, now):
         dt = max(0.05, now - self.gw_t)
@@ -1430,12 +1438,17 @@ class CoverGw(DualGw):
         self.entries = zone_entries()
         self.upq = {}
         self.slhold = {}
+        self.slhold_t = {}                             # when a sidelink hold began (a relay waits RELAY_WAIT_S at most)
         super().__init__(args)
         for i, a in enumerate(self.fleet.a):
             self.q[i] = rsrp(a["x"], a["y"])
 
     def signal_ok(self, i):
         return self.q[i] >= Q_SWITCH
+
+    def uu_better(self, i):
+        """Is AGV i's gNB signal stronger than the sidelink it uses now? (CoverL3: Uu RSRP against its relay's SD-RSRP)"""
+        return False
 
     def ready(self, i, now=None):
         return self.signal_ok(i) and super().ready(i, now)
@@ -1464,9 +1477,12 @@ class CoverGw(DualGw):
                 else:
                     self.qt[i] = None
             else:
-                if q >= Q_SWITCH:
+                # back in coverage: the signal above Q_SWITCH for 2 s, or (CoverL3) stronger than its relay's sidelink
+                # for 0.5 s, whichever comes first: the AGV then prefers its own NR link and re-establishes it
+                better = self.uu_better(i)
+                if q >= Q_SWITCH or better:
                     self.qt[i] = self.qt[i] or now
-                    if now - self.qt[i] >= 2.0:
+                    if now - self.qt[i] >= (0.5 if better else 2.0):
                         self.qt[i] = None
                         self.cover(i)
                 else:
@@ -1521,6 +1537,7 @@ class CoverGw(DualGw):
                 self.upq[node] = keep
 
     SL_MARGIN = 2.0                                    # m: stop while the relay is still this much nearer than the gNB
+    RELAY_WAIT_S = 30.0                                # s: the longest a relay waits for the AGV it carries
     HOLD_MARGIN = 1.5                                  # m before the point where the signal falls below Q_SWITCH
     HOLD_LOOK = 6.0                                    # m: decide this far ahead of the stop point
 
@@ -1578,15 +1595,34 @@ class CoverGw(DualGw):
                 if self.sl_edge(i, g):
                     want[i] = (me["s"] + 0.3) % LOOP
                     why[i] = f"keeping its sidelink to AGV {NAMES[g]} until its own session is up"
+        if self.args.hold == "one":
+            # a relay does not drive out of reach of the AGV it carries: once that sidelink nears the edge (CoverL3:
+            # SD-RSRP within SL_MARGIN_DB of sl-RSRP-Thresh) and the remote is not back on its own UE, the relay stops
+            # where it is (between the cold store and the gNB) until it is, for at most RELAY_WAIT_S
+            for g in ready:
+                rs = [r for r, gg in self.serv.items() if gg == g and not self.ready(r)]
+                if not rs or (want[g] is not None and self.slhold.get(g) is None):
+                    continue
+                since = self.slhold_t.get(g)
+                if self.fleet.hold[g] is not None and (self.slhold.get(g) or "").startswith("waiting for AGV"):
+                    if since is not None and now - since < self.RELAY_WAIT_S:
+                        want[g], why[g] = self.fleet.hold[g], self.slhold[g]
+                    continue
+                if any(self.sl_edge(r, g) for r in rs):
+                    want[g] = (self.fleet.a[g]["s"] + 0.3) % LOOP
+                    why[g] = f"waiting for AGV {''.join(NAMES[r] for r in rs)} on the sidelink to reach its own UE"
         for i in range(3):
             if want[i] != self.fleet.hold[i]:
-                sl = why[i] is not None and why[i].startswith("keeping its sidelink")
+                sl = why[i] is not None and why[i].startswith(("keeping its sidelink", "waiting for AGV"))
                 if want[i] is not None and sl:
                     self.slhold[i] = why[i]
+                    self.slhold_t[i] = now
                     print(f"{time.strftime('%T')} AGV {NAMES[i]}: {why[i]}, stopping", flush=True)
                     self.log("hold", agv=i, on=1, at=round(want[i], 2), why=why[i], kind="sidelink")
-                elif want[i] is None and self.slhold.pop(i, None):
-                    print(f"{time.strftime('%T')} AGV {NAMES[i]}: own session up, moving on", flush=True)
+                elif want[i] is None and (w := self.slhold.pop(i, None)):
+                    self.slhold_t.pop(i, None)
+                    print(f"{time.strftime('%T')} AGV {NAMES[i]}: " + ("the AGV it carried is on its own UE, moving on"
+                          if w.startswith("waiting for AGV") else "own session up, moving on"), flush=True)
                     self.log("hold", agv=i, on=0, kind="sidelink")
                 elif want[i] is not None:
                     print(f"{time.strftime('%T')} AGV {NAMES[i]}: {why[i]}, holding before the dead zone", flush=True)
@@ -2225,6 +2261,25 @@ class L3Relay:
 
     def sl_edge(self, i, g):
         return self.sd_rsrp(i, g)[0] < self.slcfg["sl-RSRP-Thresh"] + SL_MARGIN_DB
+
+    def uu_better(self, i):
+        """A remote prefers its own NR link as soon as the gNB is heard stronger than its relay (Uu RSRP against
+        SD-RSRP) and strong enough for its board to sync (above Q_RLF)."""
+        g = self.serv.get(i)
+        return g is not None and self.q[i] > max(Q_RLF, self.sd_rsrp(i, g)[0])
+
+    def ready(self, i, now=None):
+        """Sends on its own UE: settled as before, or its session up and the gNB stronger than the sidelink it used. The
+        preference sticks (the relay is released at once, so the comparison has nothing left to compare) until the
+        settled rule takes over, while the board can still hear the gNB."""
+        u = self.ues[i]
+        if super().ready(i, now):
+            u["pref"] = False
+            return True
+        if u["phase"] == "up" and self.q[i] > Q_RLF and (u.get("pref") or self.uu_better(i)):
+            u["pref"] = True
+            return True
+        return False
 
     def set_serve(self, r, g):
         if r in self.link and self.link[r]["g"] != g:
@@ -2912,6 +2967,9 @@ def main():
     g.add_argument("--sl-max-age", type=int, default=600, help="oai: slots a sidelink item may wait for the air (0.5 ms)")
     g.add_argument("--egress-settle", type=float, default=8.0,
                    help="per-agv, 2 in coverage: seconds a newly attached UE waits before it takes the fleet's traffic")
+    g.add_argument("--reest-settle", type=float, default=2.0,
+                   help="the same wait after an RRC re-establishment, which keeps the session, its address and bearers "
+                        "(8 s kept an AGV at 3.6 m/s on the sidelink for 29 m past the cold-store door)")
     g.add_argument("--attach-timeout", type=float, default=30, help="per-agv: restart a UE that has no session after this")
     g.add_argument("--coverage", default="restart", choices=["restart", "rrc"], help="per-agv, losing coverage: restart = "
                    "stop the UE, attach anew; rrc = the UE runs on without DL: RLF (T310), RRC re-establishment (T311)")
