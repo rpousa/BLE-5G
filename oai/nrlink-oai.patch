@@ -1292,6 +1292,26 @@
      if (UL_info->crc_ind.number_crcs > 0) {
        LOG_D(PHY,"UL_info->UL_info->crc_ind.number_crcs:%d CRC_IND:SFN/Slot:%d.%d\n", UL_info->crc_ind.number_crcs, UL_info->crc_ind.sfn, UL_info->crc_ind.slot);
        oai_nfapi_nr_crc_indication(&UL_info->crc_ind);
+--- a/openair2/RRC/NR_UE/rrc_UE.c
++++ b/openair2/RRC/NR_UE/rrc_UE.c
+@@ -2171,6 +2171,17 @@
+ {
+   if (!IS_SA_MODE(get_softmodem_params()))
+     return;
++  /* nrlink: T311 running means the cell was found during re-establishment (TS 38.331 5.3.7.3): Msg3 is an
++   * RRCReestablishmentRequest. MAC asks for the payload as soon as it syncs; after an outage the RRC queue can be
++   * backed up and this request overtake the MIB that stops T311 and sets ra_trigger, which still held a stale
++   * value, so the UE sent an RRCSetupRequest, registered anew and was rejected (5GMM cause #10). */
++  NR_UE_Timers_Constants_t *tac = &rrc->timers_and_constants;
++  if (nr_timer_is_active(&tac->T311)) {
++    nr_timer_stop(&tac->T311);
++    if (rrc->ra_trigger != RRC_CONNECTION_REESTABLISHMENT)
++      RRCLOG_W("Msg3 requested before the MIB during re-establishment (ra_trigger %d): sending RRCReestablishmentRequest\n", rrc->ra_trigger);
++    rrc->ra_trigger = RRC_CONNECTION_REESTABLISHMENT;
++  }
+   switch (rrc->ra_trigger) {
+     case RRC_CONNECTION_SETUP:
+       // preparing RRC setup request payload in advance
 --- a/openair3/NAS/NR_UE/nr_nas_msg.c
 +++ b/openair3/NAS/NR_UE/nr_nas_msg.c
 @@ -2681,12 +2681,25 @@

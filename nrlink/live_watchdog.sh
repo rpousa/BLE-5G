@@ -3,7 +3,8 @@
 # Started by `nrlink.sh live start` and stopped first by `nrlink.sh live stop`; it acts only while the live
 # server (core) or the live agent (UE) is running, so intentional stops are never undone.
 #   core: oai-vnf exited (e.g. rrc_gNB.c assertion on RRC re-establishment) -> restart oai-pnf, start oai-vnf
-#   ue:   a sidelink nrUE agvc-sl*/agvc-slf* exited (e.g. "sci1_size == len" assertion) -> docker start it;
+#   ue:   a sidelink nrUE agvc-sl*/agvc-slf* exited (e.g. "sci1_size == len" assertion) -> docker start it
+#         (and restart the forwarder in its network namespace);
 #         oai-nrue1..3 removed -> recreate them (the chain controller only starts/stops them)
 # Every action is logged to logs/live_watchdog.log (stdout).
 set -u
@@ -41,6 +42,10 @@ check_ue() {
     # the sidelink UE writes its log inside the container's mounted tree, not to docker logs
     log "$c exited (exit $(docker inspect -f '{{.State.ExitCode}}' "$c")): $(docker logs --tail 5 "$c" 2>&1 | tr '\n' ' ' | cut -c1-160)"
     docker start "$c" >/dev/null && log "started $c" || log "start of $c FAILED"
+    # its forwarder agvc-slf<l><side> shares the UE's network namespace (--network container:): a restarted UE has a
+    # new one, so the forwarder must restart too, or the link's relay path stays dead (1 Dec: no A-B relay after this)
+    case "$c" in agvc-sl[0-9]*) f=agvc-slf${c#agvc-sl}
+      [ -n "$(state "$f")" ] && { docker restart -t 2 "$f" >/dev/null && log "restarted its forwarder $f" || log "restart of $f FAILED"; } ;; esac
     mark "$c"
   done
   for i in 1 2 3; do
