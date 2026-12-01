@@ -2970,9 +2970,9 @@ def main():
     g.add_argument("--sl-max-age", type=int, default=600, help="oai: slots a sidelink item may wait for the air (0.5 ms)")
     g.add_argument("--egress-settle", type=float, default=8.0,
                    help="per-agv, 2 in coverage: seconds a newly attached UE waits before it takes the fleet's traffic")
-    g.add_argument("--reest-settle", type=float, default=2.0,
+    g.add_argument("--reest-settle", type=float, default=1.5,
                    help="the same wait after an RRC re-establishment, which keeps the session, its address and bearers "
-                        "(8 s kept an AGV at 3.6 m/s on the sidelink for 29 m past the cold-store door)")
+                        "(8 s kept an AGV at 3.6 m/s on the sidelink for 29 m past the cold-store door; 1.5 s: no uplink is lost from 1.5 s after RRCReestablishmentComplete on, 1 Dec)")
     g.add_argument("--attach-timeout", type=float, default=30, help="per-agv: restart a UE that has no session after this")
     g.add_argument("--coverage", default="restart", choices=["restart", "rrc"], help="per-agv, losing coverage: restart = "
                    "stop the UE, attach anew; rrc = the UE runs on without DL: RLF (T310), RRC re-establishment (T311)")
