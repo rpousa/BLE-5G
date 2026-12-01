@@ -20,7 +20,8 @@ chain = open(f"{P}/agv-relay-chain.html", encoding="utf-8").read()
 CH_RUNS = json.load(open(f"{P}/agv-chain-runs.json"))
 
 DUAL = [  # (key on the page, trace, window ms, pick)
-    ("Coverage · 3GPP signalling and RRC re-establishment: PC5-S with 128-NIA2/NEA2, keep-alives, PC5-RRC, SL-BSR MAC CE; the UE re-establishes instead of restarting (live scenario)", "cover_g3_m1_L1_w25", 25, "near"),
+    ("Coverage · RRC re-establishment that holds: T311 20 s with the RRC timers in wall time, the nrUE sends a re-establishment request even when its RRC queue lags; AGVs at 1.8 m/s, discovery Model B (live scenario)", "cover_g4_m1_L1_w25", 25, "near"),
+    ("Coverage · 3GPP signalling and RRC re-establishment: PC5-S with 128-NIA2/NEA2, keep-alives, PC5-RRC, SL-BSR MAC CE; the UE re-establishes instead of restarting", "cover_g3_m1_L1_w25", 25, "near"),
     ("Coverage · layer-3 relay, sidelink mode 1: the gNB grants each AGV its share of the window, a pool for the out-of-coverage AGV", "cover_m1_L1_w25", 25, "near"),
     ("Coverage · layer-3 relay, secured: PC5 security, measured SD-RSRP, QoS, Remote UE Report to the SMF", "cover_l3e_L1_w25", 25, "near"),
     ("Coverage · layer-3 relay, 3GPP procedures: thresholds, PC5-S, DHCPv4, relay PDU session", "cover_l3b_L1_w25", 25, "near"),
@@ -308,6 +309,7 @@ COMPARE = {  # trace -> (what changed, how the AGVs drive, relay rule, holds, up
     "cover_p8onespread_L1_w25": ("One sidelink at a time", "platoon, 8 m gaps, but only the AGVs behind wait, so it comes apart", "the nearest, only if nearer than the gNB", "an AGV with a session stops at the door while another is on the sidelink", "queued up to 5 s"),
     "cover_p8sl_L1_w25": ("Sidelink kept until the NR link is up", "platoon kept together; an AGV on the sidelink stops before it would drive out of its relay's reach, until its own session is up", "the nearest, only if nearer than the gNB", "as above, plus that stop", "queued up to 5 s (not needed)"),
     "cover_m1_L1_w25": ("Sidelink mode 1", "platoon kept together, as above", "as above; on the air, each AGV with its own NR session reports its sidelink buffer (an SL-BSR in its uplink) and the gNB grants it a slice of the window sized to it (mode 1, TS 38.321); an AGV out of coverage uses a pool at the end of the window (mode 2); the window is only as long as the grants and the pool", "as above", "queued up to 3 s until the link has its address"),
+    "cover_g4_m1_L1_w25": ("Re-establishment that holds", "platoon kept together, as above, at 1.8 m/s (1.2 before)", "as above; discovery Model B (the remote solicits, relays respond)", "as above", "RRC timers in wall time, T311 20 s for cold-store outages of up to 16 s, and the nrUE's Msg3 fixed: 30 of 30 radio link failures re-established, median 0.55 s"),
     "cover_g3_m1_L1_w25": ("3GPP signalling, RRC re-establishment", "platoon kept together, as above", "as above, plus: PC5-S integrity-protected and ciphered with 128-NIA2/NEA2, keep-alives every 1 s, PC5-RRC with Layer-2 IDs, discovery messages with a MIC, the PC5 QoS IE; the SL-BSR as a MAC CE, grants with the DCI 3_0 fields", "as above", "the UE is no longer stopped out of coverage: radio link failure (N310, T310) and RRC re-establishment, session back in 0.05 s median"),
     "cover_l3e_L1_w25": ("Secured relay, measured links, QoS, report to the SMF", "platoon kept together, as above", "as above, plus: SD-RSRP from the boards' measured beacons (each link's deviation from its calibrated level, layer-3 filtered); PC5-S integrity protected and the remote's traffic and DHCP in ESP (AES-GCM, keys per link after TS 33.503); positioning and LiDAR as PQI 58 and 59, mapped to 5QI 7 and 9 with a priority queue each; Remote UE Report as NAS (TS 24.501) on the relay PDU session, answered by the SMF", "as above", "queued up to 3 s until the link has its address"),
     "cover_l3b_L1_w25": ("3GPP procedures for the relay", "platoon kept together, as above", "SIB12-style thresholds (TS 38.331): a relay only while its Uu RSRP is in [−95, −31] dBm and its relay PDU session is up; a remote only below −100 dBm, from relays heard above −90 dBm SD-RSRP, 2 dB to reselect; PC5-S link set-up (TS 24.554) with null security, the address by DHCPv4 from the relay, the remote's traffic NATed into the relay's own PDU session for DNN relay", "as above; the relay's reach is now the SD-RSRP threshold", "queued up to 3 s until the link has its address"),
@@ -398,13 +400,13 @@ def positioning(page):
 def main():
     runs = load_runs()
     rnd = lambda o: round(o, 3) if isinstance(o, float) else [rnd(x) for x in o] if isinstance(o, list) else {k: rnd(v) for k, v in o.items()} if isinstance(o, dict) else o
-    for k, tr in enumerate(runs.values()):                     # headings to 0.01 rad; positions at 0.2 s but in the two newest runs
-        if k >= 1:
-            tr["pos"] = tr["pos"][::2 if k < 2 else 3 if k < 6 else 5]   # the second newest at 0.4 s, then 0.6 s, from the seventh on 1 s
+    for k, tr in enumerate(runs.values()):                     # positions to 1 cm, headings to 0.01 rad; logged every 0.2 s
+        tr["pos"] = tr["pos"][::2 if k < 1 else 3 if k < 3 else 4 if k < 6 else 10]   # newest 0.4 s, next two 0.6 s, then 0.8 s, from the seventh on 2 s
         for p in tr["pos"]:
             for a in p[1]:
-                if len(a) > 2 and isinstance(a[2], float):
-                    a[2] = round(a[2], 2)
+                for j in range(min(3, len(a))):
+                    if isinstance(a[j], float):
+                        a[j] = round(a[j], 2)
     json.dump(rnd(runs), open(f"{P}/agv-dual-runs.json", "w"), separators=(",", ":"))   # ms / mm: keeps the file under 16 MB
     style = chain[chain.index("<style>"):chain.index("</style>")]
     head = '<meta charset="utf-8">\n' + chain[:chain.index("<style>")].replace("<title>AGV Relay Chain</title>", "<title>AGV Dual Gateway</title>") \
@@ -420,7 +422,7 @@ def main():
     findings = open(f"{S}/dual_findings.html", encoding="utf-8").read() if os.path.exists(f"{S}/dual_findings.html") else ""
     page = TEMPLATE.replace("%HEAD%", head).replace("%STYLE%", style + EXTRA_CSS + BRAND_CSS).replace("%RESULTS%", results_table(runs)) \
         .replace("%FINDINGS%", findings).replace("%COVERTABLE%", cover_table(runs)).replace("%COMPARE%", compare_table(runs)).replace("%CMPNOTES%", "".join(f"<li>{n}</li>" for n in CMPNOTES)).replace("%CONSTS%", consts).replace("%LIB%", lib).replace("%SVG%", SVG)
-    l3 = next((runs[k] for k, n, *_ in DUAL if n == "cover_g3_m1_L1_w25" and k in runs), None)
+    l3 = next((runs[k] for k, n, *_ in DUAL if n == "cover_g4_m1_L1_w25" and k in runs), None)
     if l3:
         sm = l3["summary"]
         f = lambda k, q: (sm.get(k) or {}).get(q)

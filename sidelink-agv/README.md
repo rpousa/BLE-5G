@@ -1,4 +1,4 @@
-# Experiment 2: three AGVs over NR sidelink (11–26 Nov 2026)
+# Experiment 2: three AGVs over NR sidelink (11 Nov – 1 Dec 2026)
 
 This folder holds the second experiment on the nrlink testbed. The first experiment is described in the top-level
 [README](../README.md) and [docs/](../docs): two NR UEs over nFAPI and two Bluetooth LE non-3GPP UEs on two PCs.
@@ -23,6 +23,7 @@ traffic through an AGV that is still in coverage.
 | 20 Nov | Sidelink mode 1: the gNB schedules from the SL-BSRs (nrlink v7 firmware) | run `cover_m1_L1_w25` |
 | 23 Nov | Mode-2 memory leaks in OAI's sidelink UE fixed (650 MB/h per UE before) | `results/sidelink/memleak/` |
 | 24–26 Nov | 3GPP alignment: PC5-S with 128-NIA2/NEA2, keep-alives, Model A/B discovery, PC5-RRC, SL-BSR MAC CE / DCI 3_0, RLF and RRC re-establishment (RRC timers in wall time) | run `cover_g3_m1_L1_w25` |
+| 1 Dec | Re-establishment that holds: T311 20 s (with the RRC timers in wall time, 10 s was shorter than the cold-store outages at 1.8 m/s), the nrUE's Msg3 race during re-establishment fixed, live demo watchdog; 30 of 30 radio link failures re-established | run `cover_g4_m1_L1_w25` |
 
 The full detail of each step is in the commit messages on the `sidelink` branch (`git log main..sidelink`).
 
@@ -31,12 +32,12 @@ The full detail of each step is in the commit messages on the `sidelink` branch 
 | Path | What |
 |---|---|
 | `results/sidelink/` | steps A, B and C, the daisy chain and the memory leak: notes, logs, run scripts, `nrlink_sl.c` and the patches against the OAI sidelink tree (`sl-tree-*.patch`) |
-| `results/agv_chain/` | AGV runs: per-run traces (`trace_*.json`), raw logs (`raw_logs.tar.xz` up to 19 Nov, `raw_logs_m1.tar.xz` for the mode-1 runs of 20 and 25 Nov), the page generator `make_dual_page.py` with its parts (`story.py`, `nfapi.py`, `deck_tab.py`, `annex_tool.py`, `runs_routes.py`), the findings, the 8-slide deck and the logos |
+| `results/agv_chain/` | AGV runs: per-run traces (`trace_*.json`), raw logs (`raw_logs.tar.xz` up to 19 Nov, `raw_logs_m1.tar.xz` for the mode-1 runs of 20 and 25 Nov, `raw_logs_g4.tar.xz` for 1 Dec), the page generator `make_dual_page.py` with its parts (`story.py`, `nfapi.py`, `deck_tab.py`, `annex_tool.py`, `runs_routes.py`), the findings, the 8-slide deck and the logos |
 | `deploy/smf-rur/` | free5GC SMF patch for the Remote UE Report (TS 24.501 8.3.19/20), image `free5gc/smf:v4.3.0-rur` |
 | `deploy/oai-ue-rur/` | OAI nrUE patch that sends the Remote UE Report over NAS |
 
 Rebuild the AGV page with `python3 sidelink-agv/results/agv_chain/make_dual_page.py`. It writes
-`docs/pages/agv-dual-gateway.html` and `agv-dual-runs.json`. To run it from the raw logs, first unpack both archives
+`docs/pages/agv-dual-gateway.html` and `agv-dual-runs.json`. To run it from the raw logs, first unpack the archives
 next to it.
 
 ## What stays in the shared trees
@@ -53,6 +54,6 @@ into a shared directory, so they stay where they are:
 | `nrlink/gnb_bridge.py`, `nrlink/nrlink.py` | `--sl-window` (gNB-granted sidelink windows), mode-1 grants from SL-BSRs, sidelink air frames |
 | `firmware/sdk/.../genfsk/nrlink/nrlink.c`, `firmware/images/nrlink_v5..v7.bin` | repeater (v5), host link on LPUART0 for the Pico (v6), mode-1 staging (v7) |
 | `firmware/pico_bridge/` | Pico C bridge for board C |
-| `oai/nrlink-oai.patch` | nrUE hook: out-of-coverage self-clocking, RRC timers, Service Reject handling |
+| `oai/nrlink-oai.patch` | nrUE hook: out-of-coverage self-clocking, RRC timers, Service Reject handling, RRCReestablishmentRequest as Msg3 while T311 runs (`rrc_UE.c`) |
 | `deploy/free5gc/`, `deploy/nrlink/` | the relay DNN, SMF image tag, `vnf.conf` RLF timers (T310, N310, T311), `ue*.conf` second PDU session |
 | `docs/pages/agv-relay-chain.html`, `agv-dual-gateway.html`, `agv-*-runs.json` | the published pages, served with the others from `docs/pages/` (landing page `index.html`) |
