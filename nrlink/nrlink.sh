@@ -112,9 +112,9 @@ stop_proc() {    # stop_proc <name>: TERM, then KILL after 5 s
   rm -f "$f"
 }
 alive() { [ -f "$PID/$1.pid" ] && kill -0 "$(cat "$PID/$1.pid")" 2>/dev/null; }
-watchdog_start() {   # watchdog_start core|ue: live_watchdog.sh restarts crashed OAI containers while the demo runs
+watchdog_start() {   # watchdog_start core|ue: live_watchdog.sh restarts crashed OAI containers and a gNB bridge that lost its board while the demo runs
   alive live_watchdog && return 0
-  start_proc live_watchdog "$HERE/live_watchdog.sh" "$1"; ok "watchdog: restarts crashed OAI containers (log $LOG/live_watchdog.log)"
+  start_proc live_watchdog "$HERE/live_watchdog.sh" "$1"; ok "watchdog: restarts crashed OAI containers and the gNB bridge (log $LOG/live_watchdog.log)"
 }
 
 nstep() { step "$((++S))/$T $*"; }

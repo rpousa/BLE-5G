@@ -66,6 +66,9 @@ SEGL = [math.dist(a, b) for a, b in SEGS]
 LOOP = sum(SEGL)
 VS = [sum(SEGL[:i]) for i in range(len(SEGL))]
 CPS = [VS[v] for v in CPV]
+UU_LEAD_DB = 3.0      # dB: a remote starts its re-establishment when its gNB signal is within this of its relay's SD-RSRP
+                      # (~3.5 m before the crossing at 17 m; it sends on it from the crossing on, see L3Relay.ready);
+                      # 0 dB left it up to 2.9 m / 0.9 s past the crossing on a relay farther away than the gNB (1 Dec)
 V_MAX, ACC, DEC, GAP_M = 3.6, 1.2, 2.0, 3.0   # m/s (1.2 until 25 Nov, 1.8 until 1 Dec), m/s², m/s², m: twice as fast, same motion profile
 LEVELS = {"L1": (1, 5), "L2": (2, 10), "L3": (4, 20)}     # LiDAR Hz, detections Hz
 NAMES = "ABC"
@@ -1446,8 +1449,9 @@ class CoverGw(DualGw):
     def signal_ok(self, i):
         return self.q[i] >= Q_SWITCH
 
-    def uu_better(self, i):
-        """Is AGV i's gNB signal stronger than the sidelink it uses now? (CoverL3: Uu RSRP against its relay's SD-RSRP)"""
+    def uu_better(self, i, lead=0.0):
+        """Is AGV i's gNB signal stronger than the sidelink it uses now, or within lead dB of it? (CoverL3: Uu RSRP
+        against its relay's SD-RSRP)"""
         return False
 
     def ready(self, i, now=None):
@@ -1477,12 +1481,14 @@ class CoverGw(DualGw):
                 else:
                     self.qt[i] = None
             else:
-                # back in coverage: the signal above Q_SWITCH for 2 s, or (CoverL3) stronger than its relay's sidelink
-                # for 0.5 s, whichever comes first: the AGV then prefers its own NR link and re-establishes it
-                better = self.uu_better(i)
+                # back in coverage: the signal above Q_SWITCH for 2 s, or (CoverL3) within UU_LEAD_DB of its relay's
+                # sidelink for 0.5 s, or at once when it beats it by UU_LEAD_DB (leaving the cold store the gNB signal
+                # rises ~35 dB in a second): the AGV then prefers its own NR link and re-establishes it
+                better = self.uu_better(i, UU_LEAD_DB)
                 if q >= Q_SWITCH or better:
                     self.qt[i] = self.qt[i] or now
-                    if now - self.qt[i] >= (0.5 if better else 2.0):
+                    wait = (0.0 if self.uu_better(i, -UU_LEAD_DB) else 0.5) if better else 2.0
+                    if now - self.qt[i] >= wait:
                         self.qt[i] = None
                         self.cover(i)
                 else:
@@ -2262,11 +2268,18 @@ class L3Relay:
     def sl_edge(self, i, g):
         return self.sd_rsrp(i, g)[0] < self.slcfg["sl-RSRP-Thresh"] + SL_MARGIN_DB
 
-    def uu_better(self, i):
+    def uu_better(self, i, lead=0.0):
         """A remote prefers its own NR link as soon as the gNB is heard stronger than its relay (Uu RSRP against
-        SD-RSRP) and strong enough for its board to sync (above Q_RLF)."""
+        SD-RSRP) and strong enough for its board to sync (above Q_RLF). With lead, already when it is within lead dB:
+        the re-establishment then starts early enough to be done when the gNB becomes the better link."""
         g = self.serv.get(i)
-        return g is not None and self.q[i] > max(Q_RLF, self.sd_rsrp(i, g)[0])
+        if g is None:
+            return False
+        # the weaker of the measured SD-RSRP and the one its distance gives: beacons heard a few dB hot (A-B +1.4..+5 dB
+        # on 1 Dec) must not keep a remote on a relay that is farther away than the gNB
+        a, b = self.fleet.a[i], self.fleet.a[g]
+        sl = min(self.sd_rsrp(i, g)[0], sl_rsrp((a["x"], a["y"]), (b["x"], b["y"])))
+        return self.q[i] > max(Q_RLF, sl - lead)
 
     def ready(self, i, now=None):
         """Sends on its own UE: settled as before, or its session up and the gNB stronger than the sidelink it used. The

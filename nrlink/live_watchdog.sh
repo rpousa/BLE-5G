@@ -3,6 +3,8 @@
 # Started by `nrlink.sh live start` and stopped first by `nrlink.sh live stop`; it acts only while the live
 # server (core) or the live agent (UE) is running, so intentional stops are never undone.
 #   core: oai-vnf exited (e.g. rrc_gNB.c assertion on RRC re-establishment) -> restart oai-pnf, start oai-vnf
+#         gnb_bridge lost the gNB board (USB re-enumerated, "write failed: [Errno 5]") or died -> restart it with the
+#         same arguments (it finds the board by itself, also on its new /dev/ttyACM*)
 #   ue:   a sidelink nrUE agvc-sl*/agvc-slf* exited (e.g. "sci1_size == len" assertion) -> docker start it
 #         (and restart the forwarder in its network namespace);
 #         oai-nrue1..3 removed -> recreate them (the chain controller only starts/stops them)
@@ -23,8 +25,38 @@ held() { local t=${last[$1]:-0}; [ $(( $(date +%s) - t )) -lt "$HOLD" ]; }
 mark() { last[$1]=$(date +%s); }
 why() { docker logs --tail 40 "$1" 2>&1 | grep -m1 -E "Assertion|Exiting|Segmentation|Aborted" | cut -c1-160; }
 
+declare -a bridge_args=()
+bridge_restart() {   # bridge_restart <why>: stop gnb_bridge, keep its log, start it again with the same arguments
+  local p; p=$(cat "$PID/gnb_bridge.pid" 2>/dev/null)
+  log "gnb_bridge: $1"
+  if [ -n "$p" ] && kill -0 "$p" 2>/dev/null; then
+    kill "$p"; for _ in 1 2 3 4 5; do kill -0 "$p" 2>/dev/null || break; sleep 1; done; kill -9 "$p" 2>/dev/null
+  fi
+  cp "$HERE/logs/gnb_bridge.log" "$HERE/logs/gnb_bridge.log.$(date +%Y%m%d-%H%M%S)" 2>/dev/null
+  (cd "$HERE" && nohup "${bridge_args[@]}" > logs/gnb_bridge.log 2>&1 & echo $! > "$PID/gnb_bridge.pid")
+  sleep 5
+  if grep -q "listening on udp" "$HERE/logs/gnb_bridge.log"; then log "restarted gnb_bridge: ${bridge_args[*]:1}"
+  else log "gnb_bridge restart FAILED: $(tail -2 "$HERE/logs/gnb_bridge.log" | tr '\n' ' ' | cut -c1-160)"; fi
+  mark gnb_bridge
+}
+
+check_bridge() {
+  local p n
+  if alive gnb_bridge; then
+    p=$(cat "$PID/gnb_bridge.pid")
+    mapfile -d '' -t bridge_args < "/proc/$p/cmdline"       # remembered for a restart after it died
+    held gnb_bridge && return
+    # the board's USB went away: every slot fails with EIO and the bridge never recovers on its own (1 Dec 05:20)
+    n=$(tail -n 100 "$HERE/logs/gnb_bridge.log" 2>/dev/null | grep -c "Errno 5\|device disconnected")
+    [ "$n" -ge 20 ] && bridge_restart "lost the gNB board ($n serial errors in its last 100 log lines)"
+  elif [ ${#bridge_args[@]} -gt 0 ] && ! held gnb_bridge; then
+    bridge_restart "died: $(grep -m1 -E "Error|Exception" "$HERE/logs/gnb_bridge.log" | cut -c1-120)"
+  fi
+}
+
 check_core() {
   alive live_server || return
+  check_bridge
   local s; s=$(state oai-vnf)
   if [ -n "$s" ] && [ "$s" != running ] && ! held oai-vnf; then
     log "oai-vnf $s (exit $(docker inspect -f '{{.State.ExitCode}}' oai-vnf)): $(why oai-vnf)"
