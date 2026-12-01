@@ -20,7 +20,8 @@ chain = open(f"{P}/agv-relay-chain.html", encoding="utf-8").read()
 CH_RUNS = json.load(open(f"{P}/agv-chain-runs.json"))
 
 DUAL = [  # (key on the page, trace, window ms, pick)
-    ("Coverage · RRC re-establishment that holds: T311 20 s with the RRC timers in wall time, the nrUE sends a re-establishment request even when its RRC queue lags; AGVs at 1.8 m/s, discovery Model B (live scenario)", "cover_g4_m1_L1_w25", 25, "near"),
+    ("Coverage · AGVs at 3.6 m/s, the gNB preferred over a relay that is farther away, the gNB's uplink HARQ kept in step after re-establishment (live scenario)", "cover_g5_m1_L1_w25", 25, "near"),
+    ("Coverage · RRC re-establishment that holds: T311 20 s with the RRC timers in wall time, the nrUE sends a re-establishment request even when its RRC queue lags; AGVs at 1.8 m/s, discovery Model B", "cover_g4_m1_L1_w25", 25, "near"),
     ("Coverage · 3GPP signalling and RRC re-establishment: PC5-S with 128-NIA2/NEA2, keep-alives, PC5-RRC, SL-BSR MAC CE; the UE re-establishes instead of restarting", "cover_g3_m1_L1_w25", 25, "near"),
     ("Coverage · layer-3 relay, sidelink mode 1: the gNB grants each AGV its share of the window, a pool for the out-of-coverage AGV", "cover_m1_L1_w25", 25, "near"),
     ("Coverage · layer-3 relay, secured: PC5 security, measured SD-RSRP, QoS, Remote UE Report to the SMF", "cover_l3e_L1_w25", 25, "near"),
@@ -309,6 +310,7 @@ COMPARE = {  # trace -> (what changed, how the AGVs drive, relay rule, holds, up
     "cover_p8onespread_L1_w25": ("One sidelink at a time", "platoon, 8 m gaps, but only the AGVs behind wait, so it comes apart", "the nearest, only if nearer than the gNB", "an AGV with a session stops at the door while another is on the sidelink", "queued up to 5 s"),
     "cover_p8sl_L1_w25": ("Sidelink kept until the NR link is up", "platoon kept together; an AGV on the sidelink stops before it would drive out of its relay's reach, until its own session is up", "the nearest, only if nearer than the gNB", "as above, plus that stop", "queued up to 5 s (not needed)"),
     "cover_m1_L1_w25": ("Sidelink mode 1", "platoon kept together, as above", "as above; on the air, each AGV with its own NR session reports its sidelink buffer (an SL-BSR in its uplink) and the gNB grants it a slice of the window sized to it (mode 1, TS 38.321); an AGV out of coverage uses a pool at the end of the window (mode 2); the window is only as long as the grants and the pool", "as above", "queued up to 3 s until the link has its address"),
+    "cover_g5_m1_L1_w25": ("Twice the speed", "platoon kept together, as above, at 3.6 m/s (1.8 before)", "as above; a remote starts re-establishing when its gNB signal is within 3 dB of its relay's (the weaker of measured and distance-based SD-RSRP) and sends on it 1.5 s after re-establishing; a relay waits at the sidelink edge for the AGV it carries", "as above", "gNB ignores an uplink CRC for a HARQ process not awaiting feedback (stalled one AGV's uplink for ~70 s after some re-establishments): 51 of 51 radio link failures re-established, median 0.59 s"),
     "cover_g4_m1_L1_w25": ("Re-establishment that holds", "platoon kept together, as above, at 1.8 m/s (1.2 before)", "as above; discovery Model B (the remote solicits, relays respond)", "as above", "RRC timers in wall time, T311 20 s for cold-store outages of up to 16 s, and the nrUE's Msg3 fixed: 30 of 30 radio link failures re-established, median 0.55 s"),
     "cover_g3_m1_L1_w25": ("3GPP signalling, RRC re-establishment", "platoon kept together, as above", "as above, plus: PC5-S integrity-protected and ciphered with 128-NIA2/NEA2, keep-alives every 1 s, PC5-RRC with Layer-2 IDs, discovery messages with a MIC, the PC5 QoS IE; the SL-BSR as a MAC CE, grants with the DCI 3_0 fields", "as above", "the UE is no longer stopped out of coverage: radio link failure (N310, T310) and RRC re-establishment, session back in 0.05 s median"),
     "cover_l3e_L1_w25": ("Secured relay, measured links, QoS, report to the SMF", "platoon kept together, as above", "as above, plus: SD-RSRP from the boards' measured beacons (each link's deviation from its calibrated level, layer-3 filtered); PC5-S integrity protected and the remote's traffic and DHCP in ESP (AES-GCM, keys per link after TS 33.503); positioning and LiDAR as PQI 58 and 59, mapped to 5QI 7 and 9 with a priority queue each; Remote UE Report as NAS (TS 24.501) on the relay PDU session, answered by the SMF", "as above", "queued up to 3 s until the link has its address"),
@@ -407,6 +409,10 @@ def main():
                 for j in range(min(3, len(a))):
                     if isinstance(a[j], float):
                         a[j] = round(a[j], 2)
+        if k >= 2:                                             # older runs: message delays to 1 ms (0.1 ms in the two newest)
+            for m in tr["msgs"]:
+                if len(m) > 4 and isinstance(m[4], float):
+                    m[4] = round(m[4])
     json.dump(rnd(runs), open(f"{P}/agv-dual-runs.json", "w"), separators=(",", ":"))   # ms / mm: keeps the file under 16 MB
     style = chain[chain.index("<style>"):chain.index("</style>")]
     head = '<meta charset="utf-8">\n' + chain[:chain.index("<style>")].replace("<title>AGV Relay Chain</title>", "<title>AGV Dual Gateway</title>") \
@@ -422,7 +428,7 @@ def main():
     findings = open(f"{S}/dual_findings.html", encoding="utf-8").read() if os.path.exists(f"{S}/dual_findings.html") else ""
     page = TEMPLATE.replace("%HEAD%", head).replace("%STYLE%", style + EXTRA_CSS + BRAND_CSS).replace("%RESULTS%", results_table(runs)) \
         .replace("%FINDINGS%", findings).replace("%COVERTABLE%", cover_table(runs)).replace("%COMPARE%", compare_table(runs)).replace("%CMPNOTES%", "".join(f"<li>{n}</li>" for n in CMPNOTES)).replace("%CONSTS%", consts).replace("%LIB%", lib).replace("%SVG%", SVG)
-    l3 = next((runs[k] for k, n, *_ in DUAL if n == "cover_g4_m1_L1_w25" and k in runs), None)
+    l3 = next((runs[k] for k, n, *_ in DUAL if n == "cover_g5_m1_L1_w25" and k in runs), None)
     if l3:
         sm = l3["summary"]
         f = lambda k, q: (sm.get(k) or {}).get(q)
