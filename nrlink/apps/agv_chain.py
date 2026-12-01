@@ -67,8 +67,11 @@ LOOP = sum(SEGL)
 VS = [sum(SEGL[:i]) for i in range(len(SEGL))]
 CPS = [VS[v] for v in CPV]
 UU_LEAD_DB = 3.0      # dB: a remote starts its re-establishment when its gNB signal is within this of its relay's SD-RSRP
-                      # (~3.5 m before the crossing at 17 m; it sends on it from the crossing on, see L3Relay.ready);
-                      # 0 dB left it up to 2.9 m / 0.9 s past the crossing on a relay farther away than the gNB (1 Dec)
+                      # (~3.5 m before the crossing at 17 m), so its --reest-settle runs out near the crossing. It still
+                      # sends on its own UE only once settled: after RRCReestablishmentComplete the nrUE's data path
+                      # loses 93 % of uplinks in the first 0.5 s and 8 % at 1.0-1.5 s (DRBs resume with the following
+                      # RRCReconfiguration, ~0.6 s; delays settle ~2 s); sending at once cost A and C 3-5 % of their
+                      # commands (1 Dec)
 V_MAX, ACC, DEC, GAP_M = 3.6, 1.2, 2.0, 3.0   # m/s (1.2 until 25 Nov, 1.8 until 1 Dec), m/s², m/s², m: twice as fast, same motion profile
 LEVELS = {"L1": (1, 5), "L2": (2, 10), "L3": (4, 20)}     # LiDAR Hz, detections Hz
 NAMES = "ABC"
@@ -1058,7 +1061,6 @@ class PerAgvUu(Controller):
         u["phase"] = "up"
         u["t"]["up"] = time.time()
         u["how"] = how
-        u["pref"] = False                              # CoverL3: set when the gNB beat the sidelink, see L3Relay.ready
         r = self.rel(u)
         self.log("attach", agv=i, ue=i + 1, ok=True, ip=ip, how=how, **r)
         print(f"{time.strftime('%T')} AGV {NAMES[i]}: nrUE{i + 1} {how}{', ' + ip if ip else ''}, session up {r.get('up', 0):.2f} s "
@@ -2281,18 +2283,6 @@ class L3Relay:
         sl = min(self.sd_rsrp(i, g)[0], sl_rsrp((a["x"], a["y"]), (b["x"], b["y"])))
         return self.q[i] > max(Q_RLF, sl - lead)
 
-    def ready(self, i, now=None):
-        """Sends on its own UE: settled as before, or its session up and the gNB stronger than the sidelink it used. The
-        preference sticks (the relay is released at once, so the comparison has nothing left to compare) until the
-        settled rule takes over, while the board can still hear the gNB."""
-        u = self.ues[i]
-        if super().ready(i, now):
-            u["pref"] = False
-            return True
-        if u["phase"] == "up" and self.q[i] > Q_RLF and (u.get("pref") or self.uu_better(i)):
-            u["pref"] = True
-            return True
-        return False
 
     def set_serve(self, r, g):
         if r in self.link and self.link[r]["g"] != g:
