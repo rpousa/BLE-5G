@@ -10,6 +10,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from story import STORY_CSS, STORY_HTML, STORY_JS  # noqa: E402
 from annex_tool import ANNEX_CSS, annexify  # noqa: E402
 from nfapi import NFAPI_CSS, NFAPI_HTML, NFAPI_JS  # noqa: E402
+from procedure import PROC_CSS, PROC_HTML, PROC_JS  # noqa: E402
+from formats import FMT_CSS, FMT_HTML, FMT_JS  # noqa: E402
 from deck_tab import DECK_CSS, DECK_JS, deck_html  # noqa: E402
 from runs_routes import RH_CSS, ROUTES, run_history  # noqa: E402
 
@@ -442,9 +444,9 @@ def main():
     page = page.replace('  <section class="card" aria-label="Window tests" id="results"', run_history(runs, DUAL) + '  <section class="card" aria-label="Window tests" id="results"', 1)
     page = page.replace('  <section class="card" aria-label="Two gateways, one remote" id="dual"', ROUTES + '  <section class="card" aria-label="Two gateways, one remote" id="dual"', 1)
     page = annexify(page)
-    page = page.replace("</main>", deck_html(logo("dcrg-logo-navy.png", "image/png")) + STORY_HTML + NFAPI_HTML + "</main>", 1).replace("</style>", STORY_CSS + NFAPI_CSS + ANNEX_CSS + RH_CSS + DECK_CSS + "</style>", 1)
+    page = page.replace("</main>", deck_html(logo("dcrg-logo-navy.png", "image/png")) + STORY_HTML + PROC_HTML + NFAPI_HTML + FMT_HTML + "</main>", 1).replace("</style>", STORY_CSS + NFAPI_CSS + PROC_CSS + FMT_CSS + ANNEX_CSS + RH_CSS + DECK_CSS + "</style>", 1)
     k = page.rindex("<script>", 0, page.rindex("(function views")) if "(function views" in page else page.rindex("<script>")
-    page = page[:k] + "<script>" + STORY_JS + NFAPI_JS + DECK_JS + "</script>\n" + page[k:]
+    page = page[:k] + "<script>" + STORY_JS + NFAPI_JS + PROC_JS + FMT_JS + DECK_JS + "</script>\n" + page[k:]
     open(f"{P}/agv-dual-gateway.html", "w", encoding="utf-8").write(page)
     print(f"agv-dual-gateway.html {len(page)} bytes, runs: {list(runs)}")
 

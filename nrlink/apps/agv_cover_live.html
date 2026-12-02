@@ -416,6 +416,111 @@ button, select, input { border-radius: 3px; }
 .nf-list li span { display: block; font: 500 13px var(--mono); color: var(--text-muted); margin-top: 2px; }
 @media (prefers-reduced-motion: reduce) { .nf-list li, .nf-box rect { transition: none; } }
 
+.pr-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr); gap: 24px; padding: 24px; align-items: start; }
+@media (max-width: 900px) { .pr-grid { grid-template-columns: 1fr; padding: 16px; } }
+.pr-grid svg { width: 100%; height: auto; display: block; }
+.pr-st rect { fill: #fff; stroke: var(--navy); stroke-width: 1.5; cursor: pointer; transition: fill .15s ease-out, stroke .15s ease-out; }
+.pr-st .bar { stroke: none; cursor: pointer; }
+.pr-st:hover rect.box, .pr-st:focus rect.box { fill: var(--bg-alt); }
+.pr-st.sel rect.box { fill: var(--bg-alt); stroke: var(--magenta); stroke-width: 2.5; }
+.pr-st:focus { outline: none; }
+.pr-st text { pointer-events: none; }
+.pr-st .t { fill: var(--navy); font: 600 14px var(--head); }
+.pr-st .s { fill: var(--text-muted); font: 500 11.5px var(--display); }
+.pr-tr { fill: none; stroke: var(--text-muted); stroke-width: 1.4; }
+.pr-trl { fill: var(--blue-deep); font: 500 12px var(--display); paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.pr-wide { overflow-x: auto; } @media (max-width: 900px) { .pr-wide svg { min-width: 680px; } }
+.pr-mach { fill: var(--navy); font: 600 12px var(--display); letter-spacing: .12em; }
+.pr-sep { stroke: var(--border); stroke-width: 1; }
+.pr-side { display: grid; gap: 12px; align-content: start; position: sticky; top: 96px; }
+.pr-side h3 { margin: 0; font: 600 22px/1.2 var(--head); color: var(--navy); }
+.pr-side .sub { font: 500 14px var(--mono); color: var(--text-muted); }
+.pr-side dl { margin: 0; display: grid; gap: 10px; }
+.pr-side dt { font: 600 12px var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+.pr-side dd { margin: 2px 0 0; font-size: 15px; line-height: 1.5; color: var(--navy); }
+.pr-side ul { margin: 4px 0 0; padding-left: 18px; font-size: 14.5px; line-height: 1.5; color: var(--navy); }
+.pr-side .k { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 999px; background: var(--tag-bg);
+              font: 600 12.5px var(--display); color: var(--blue-deep); width: fit-content; }
+.pr-side .k i { width: 18px; height: 0; border-top: 3px solid; display: inline-block; }
+.pr-key { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 0 24px 16px; font-size: 13px; color: var(--text-muted); }
+.pr-key span { display: inline-flex; align-items: center; gap: 8px; }
+.pr-key i { width: 22px; height: 0; border-top: 3px solid; display: inline-block; }
+.pr-ph { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 24px 12px; }
+.pr-ph button { height: 36px; padding: 0 12px; border: 1px solid var(--border); background: #fff; color: var(--navy); border-radius: 3px;
+                font: 500 13px var(--display); cursor: pointer; }
+.pr-ph button:hover { background: var(--bg-alt); }
+.pr-ph button[aria-current="true"] { border-color: var(--navy); box-shadow: inset 0 -2px 0 var(--magenta); font-weight: 600; }
+.pr-seq { border: 1px solid var(--border); border-radius: 4px; }
+.pr-seqh { background: #fff; border-bottom: 1px solid var(--border); }
+.pr-seqb { max-height: min(70vh, 760px); overflow-y: auto; overscroll-behavior: contain; }
+.pr-ln { fill: var(--navy); font: 600 15px var(--head); }
+.pr-lns { fill: var(--text-muted); font: 500 12px var(--display); }
+.pr-life { stroke: var(--border); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.pr-msg { cursor: pointer; }
+.pr-msg .hit { fill: transparent; }
+.pr-msg:hover .hit, .pr-msg:focus .hit { fill: var(--bg-alt); }
+.pr-msg.sel .hit { fill: rgba(226, 0, 115, .08); }
+.pr-msg:focus { outline: none; }
+.pr-msg line { stroke-width: 2; }
+.pr-msg text.n { font: 600 12.5px var(--mono); fill: var(--text-muted); }
+.pr-msg text.m { font: 500 13.5px var(--display); fill: var(--navy); paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.pr-msg.sel text.m, .pr-msg:hover text.m { stroke: var(--bg-alt); }
+.pr-msg.sel text.m { font-weight: 600; stroke: #fbe6f0; }
+.pr-phase rect { fill: var(--bg-alt); } .pr-phase text { fill: var(--navy); font: 600 13px var(--display); letter-spacing: .08em; text-transform: uppercase; }
+.pr-note rect { fill: #fff; stroke: var(--idle); stroke-dasharray: 3 3; } .pr-note text { fill: var(--text-muted); font: 500 13px var(--display); }
+.pr-seq { overflow-x: auto; } @media (max-width: 900px) { .pr-seqi { min-width: 860px; } .pr-ph { flex-wrap: nowrap; overflow-x: auto; } .pr-ph button { flex: none; } }
+.k-pc5 { stroke: var(--magenta); } .k-uu { stroke: var(--blue); } .k-core { stroke: var(--navy); } .k-host { stroke: var(--idle); stroke-dasharray: 5 4; }
+.f-pc5 { fill: var(--magenta); } .f-uu { fill: var(--blue); } .f-core { fill: var(--navy); } .f-host { fill: var(--idle); }
+.pr-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 0 24px 24px; }
+.pr-ctl button { height: 44px; min-width: 44px; padding: 0 16px; border: 1px solid var(--border); background: #fff; color: var(--navy);
+                 font: 600 14px var(--display); border-radius: 3px; cursor: pointer; }
+.pr-ctl button.primary { background: var(--navy); border-color: var(--navy); color: #fff; min-width: 96px; }
+.pr-ctl button:hover:not(.primary) { background: var(--bg-alt); }
+.pr-ctl .pos { font: 500 13px var(--mono); color: var(--text-muted); margin-left: 8px; }
+@media (prefers-reduced-motion: reduce) { .pr-st rect { transition: none; } }
+
+.fm-grid { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 24px; padding: 24px; align-items: start; }
+@media (max-width: 900px) { .fm-grid { grid-template-columns: minmax(0, 1fr); padding: 16px; } }
+.fm-main { min-width: 0; } .fm-tw { overflow-x: auto; }
+.fm-hops { display: grid; gap: 6px; }
+.fm-hops h4 { margin: 10px 0 2px; font: 600 12px var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+.fm-hops button { display: grid; grid-template-columns: 30px 1fr; gap: 2px 8px; text-align: left; min-height: 48px; padding: 6px 10px;
+                  border: 1px solid var(--border); border-radius: 4px; background: #fff; color: var(--navy); cursor: pointer; font: inherit; }
+.fm-hops button:hover { background: var(--bg-alt); }
+.fm-hops button[aria-pressed="true"] { border-color: var(--navy); box-shadow: inset 3px 0 0 var(--magenta); background: var(--bg-alt); }
+.fm-hops .nn { grid-row: span 2; font: 600 13px var(--mono); color: var(--magenta); align-self: center; }
+.fm-hops .tt { font: 600 14px var(--head); } .fm-hops .ww { font: 500 12.5px var(--display); color: var(--text-muted); }
+.fm-main h3 { margin: 0; font: 600 22px/1.2 var(--head); color: var(--navy); }
+.fm-main .tr { font: 500 13px var(--mono); color: var(--text-muted); margin: 4px 0 8px; }
+.fm-main p { margin: 0 0 16px; font-size: 15.5px; line-height: 1.5; color: var(--navy); max-width: 80ch; }
+.fm-blk { margin: 0 0 20px; }
+.fm-blk h5 { margin: 0 0 6px; font: 600 14px var(--display); color: var(--navy); }
+.fm-bar { display: flex; flex-wrap: wrap; gap: 2px; margin: 0 0 8px; }
+.fm-bar span { display: flex; flex-direction: column; justify-content: center; min-width: 44px; height: 44px; padding: 0 6px; border-radius: 2px; color: #fff;
+               font: 500 11px/1.15 var(--display); overflow: hidden; white-space: nowrap; }
+.fm-bar span b { font: 600 11px var(--mono); opacity: .9; }
+.g-hdr { background: var(--navy); } .g-id { background: var(--blue-deep); } .g-len { background: var(--blue); } .g-body { background: var(--blue-light); }
+.fm-bar span.g-body { color: var(--navy); }
+.g-chk { background: var(--magenta); }
+.fm-tbl { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; min-width: 520px; }
+.fm-tbl th { text-align: left; font: 600 11.5px var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.fm-tbl td { padding: 7px 8px; border-bottom: 1px solid var(--border); color: var(--navy); vertical-align: top; }
+.fm-tbl td.o, .fm-tbl td.z { font: 500 13px var(--mono); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fm-tbl td.f { font: 600 13px var(--mono); overflow-wrap: anywhere; }
+.fm-key { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--text-muted); margin: 0 0 16px; }
+.fm-key span { display: inline-flex; align-items: center; gap: 6px; } .fm-key i { width: 14px; height: 14px; border-radius: 2px; display: inline-block; }
+.fm-src { font: 500 12.5px var(--mono); color: var(--text-muted); }
+.fm-wrap { padding: 0 24px 24px; }
+.fm-wrap .ctl { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin: 0 0 16px; }
+.fm-wrap label { font: 600 12px var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+.fm-wrap input[type=range] { width: min(420px, 100%); accent-color: var(--navy); height: 44px; }
+.fm-wrap output { font: 600 22px var(--head); color: var(--navy); font-variant-numeric: tabular-nums; }
+.fm-row { display: grid; grid-template-columns: minmax(140px, 220px) minmax(0, 1fr) 120px; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.fm-row .nm { font: 600 13.5px var(--display); color: var(--navy); } .fm-row .nm small { display: block; font: 500 12px var(--display); color: var(--text-muted); }
+.fm-row .bx { display: flex; height: 22px; } .fm-row .bx span { height: 100%; min-width: 2px; border-right: 1px solid #fff; }
+.fm-row .v { font: 500 13px var(--mono); text-align: right; color: var(--navy); font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { .fm-row { grid-template-columns: 1fr 90px; } .fm-row .bx { grid-column: 1 / -1; grid-row: 2; } }
+
 .full { display: none; scroll-margin-top: 140px; }
 body.onepage .full { display: block; }
 body.onepage .brief, .axhead { display: none; }
@@ -1295,6 +1400,40 @@ body.onepage .axhead { display: block; }
     </div>
   </section>
 
+  <section class="card" aria-label="Relay procedure: state diagram" id="prstates" data-tab="sidelink">
+    <div class="hd"><h2>The relay procedure: states</h2><span class="meta"><span class="chip"><span class="dot idle"></span>From the code · measured numbers</span></span></div>
+    <div class="pr-grid">
+      <div class="pr-wide"><svg viewBox="0 0 960 600" role="img" aria-label="State diagram of the remote AGV (PC5 side and its own RRC) and of the relay AGV" id="pr-ssvg">
+        <defs><marker id="pr-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#587590"/></marker></defs>
+        <text class="pr-mach" x="20" y="30">REMOTE AGV · PC5 SIDE</text>
+        <text class="pr-mach" x="20" y="342">REMOTE AGV · ITS OWN NR LINK (RRC)</text>
+        <text class="pr-mach" x="770" y="30">RELAY AGV</text>
+        <line class="pr-sep" x1="20" x2="690" y1="306" y2="306"/><line class="pr-sep" x1="725" x2="725" y1="16" y2="590"/>
+        <g id="pr-tr"></g><g id="pr-st"></g>
+      </svg></div>
+      <div class="pr-side" aria-live="polite" id="pr-sd"></div>
+    </div>
+    <div class="pr-key"><span><i style="border-color:var(--ok)"></i>LED green: own NR link</span><span><i style="border-color:var(--error)"></i>red: via a relay</span><span><i style="border-color:var(--blue)"></i>blue: relaying</span><span><i style="border-color:var(--navy)"></i>RRC state, no LED</span><span>Select a state for its triggers, timers and specs.</span></div>
+  </section>
+  <section class="card" aria-label="Relay procedure: message flow down to the 5G core" id="prflow" data-tab="sidelink">
+    <div class="hd"><h2>The relay procedure: every message, down to the 5G core</h2><span class="meta"><span class="chip"><span class="dot idle"></span>One relay episode · AGV C via AGV B</span></span></div>
+    <div class="pr-key" style="padding-top:16px"><span><i style="border-color:var(--magenta)"></i>PC5: sidelink, over the boards in the window</span><span><i style="border-color:var(--blue)"></i>Uu: NR slots, over the boards</span><span><i style="border-color:var(--navy)"></i>5G core: N2, N3, N4, N6, SBI</span><span><i style="border-color:var(--idle);border-top-style:dashed"></i>inside an AGV (host)</span></div>
+    <div class="pr-ph" id="pr-ph" role="toolbar" aria-label="Jump to a phase"></div>
+    <div class="pr-grid" style="padding-top:0">
+      <div class="pr-seq"><div class="pr-seqi">
+        <div class="pr-seqh"><svg viewBox="0 0 1000 52" aria-hidden="true" id="pr-head"></svg></div>
+        <div class="pr-seqb" id="pr-body" tabindex="0" aria-label="Messages, use the arrow keys"><svg viewBox="0 0 1000 100" role="list" id="pr-fsvg"></svg></div>
+      </div></div>
+      <div class="pr-side" aria-live="polite" id="pr-fd"></div>
+    </div>
+    <div class="pr-ctl">
+      <button type="button" id="pr-prev" aria-label="Previous message">‹</button>
+      <button type="button" class="primary" id="pr-play">Play</button>
+      <button type="button" id="pr-next" aria-label="Next message">›</button>
+      <span class="pos" id="pr-pos"></span>
+    </div>
+  </section>
+
   <section class="card" aria-label="nFAPI over the boards, step by step" id="nfapi" data-tab="nfapi">
     <div class="hd"><h2>5G over the boards: the nFAPI adaptation</h2><span class="meta"><span class="chip"><span class="dot idle"></span>Illustration · measured numbers</span></span></div>
     <div class="story">
@@ -1344,6 +1483,23 @@ body.onepage .axhead { display: block; }
       <span class="st-sp"></span>
       <button type="button" id="nf-reset">Reset</button>
       <button type="button" id="nf-pres" aria-pressed="false">Presentation</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Packet formats, hop by hop" id="formats" data-tab="nfapi">
+    <div class="hd"><h2>Packet formats, hop by hop</h2><span class="meta"><span class="chip"><span class="dot idle"></span>From the code</span></span></div>
+    <div class="fm-grid">
+      <nav class="fm-hops" id="fm-hops" aria-label="Hops"></nav>
+      <div class="fm-main" id="fm-main" aria-live="polite"></div>
+    </div>
+  </section>
+  <section class="card" aria-label="One transport block, wrapped hop by hop" id="fmwrap" data-tab="nfapi">
+    <div class="hd"><h2>One downlink transport block, wrapped hop by hop</h2><span class="meta">bytes per hop · air time at 1 Mbit/s</span></div>
+    <div class="fm-wrap">
+      <div class="ctl"><label for="fm-n">MAC PDU size</label><input type="range" id="fm-n" min="20" max="2000" step="10" value="120"><output id="fm-nv" for="fm-n">120 B</output>
+        <span class="fm-key"><span><i class="g-body"></i>the MAC PDU</span><span><i class="g-hdr"></i>headers and framing added on that hop</span></span></div>
+      <div id="fm-rows"></div>
+      <p class="hint" style="margin:12px 0 0;max-width:110ch">One TB item and its DCI in the slot message; SLIP escapes and the DL_TTI.request that travels beside TX_DATA are left out. Air time counts the radio packets only, not the gaps between them or the polls.</p>
     </div>
   </section>
 </main>
@@ -1582,6 +1738,182 @@ body.onepage .axhead { display: block; }
     }
     requestAnimationFrame(loop);
   })(performance.now());
+})();
+
+// ---------------------------------------------------------------- Sidelink tab: the relay procedure (states, message flow)
+(function relayProcedure() {
+  const $p = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+  if (!$p("pr-ssvg")) return;
+  const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; };
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const ST = {"own": ["rem", 20, 56, "Own NR link", "green · Uu ≥ −100 dBm", "--ok", [["What", "AGV sends its positions and LiDAR up its own PDU session (DNN internet) through its nrUE."], ["Leaves", "Uu RSRP below −100 dBm (threshHighRemote, SIB12-style SL-RemoteUE-Config): it needs a relay."], ["Code", "agv_chain.py CoverGw.tick, signal_ok (Q_SWITCH −100 dBm)"]]], "disc": ["rem", 270, 56, "Relay discovery", "Model B · solicits", "--error", [["What", "Solicitation (0x56) to the discovery Layer-2 ID ff:a6:c1 every beacon period; eligible relays respond (0x52)."], ["Selection", "Strongest response above sl-RSRP-Thresh −90 dBm SD-RSRP; another relay must be 2 dB stronger (sl-HystMin). SD-RSRP: path-loss model plus the boards' measured beacon RSSI deviation, filtered (k = 4)."], ["Spec", "TS 24.554 (discovery messages, MIC under DUIK), TS 38.304 8.2 (relay selection)"]]], "link": ["rem", 520, 56, "PC5 link set-up", "PC5-S · security · RRC", "--error", [["What", "Direct Link Establishment Request → Security Mode Command / Complete (128-NIA2, 128-NEA2) → Accept (DHCPv4, accepted QoS flows) → RRCReconfigurationSidelink (an SL-DRB per flow) → DHCPv4 lease."], ["Measured", "Request to lease: 747 ms median, 1.02 s p90 (64 links, run cover_g5)."], ["Leaves", "Lease: data flows (via the relay). No answer for 5 s or a reject: back to discovery, that relay barred for a while."], ["Spec", "TS 24.587 (PC5-S), TS 33.503 / 33.536 (keys), TS 38.331 (PC5-RRC)"]]], "via": ["rem", 520, 206, "Via the relay", "red · keep-alive 1 s", "--error", [["What", "IP from the leased address (10.40.x.2), ESP AES-GCM-128 over the SL-DRBs, sent in the pool (mode 2: the AGV is out of coverage). The relay NATs it into its relay PDU session."], ["Keep-alive", "Direct Link Keepalive Request / Response every 1 s; 3 unanswered: local release, back to discovery."], ["Leaves", "Own gNB signal within 3 dB of the relay's SD-RSRP (the weaker of measured and distance-based) for 0.5 s, at once when 3 dB ahead, or above −100 dBm for 2 s: start re-establishing."]]], "reest": ["rem", 270, 206, "Re-establishing", "own RRC, still via relay", "--error", [["What", "The nrUE's RRC re-establishment runs (lower machine) while the data still goes via the relay."], ["Measured", "Session back 0.60 s median (51 of 51 in run cover_g5)."], ["Leaves", "RRCReestablishmentComplete and the RRCReconfiguration that resumes the DRBs."]]], "settle": ["rem", 20, 206, "Settling", "1.5 s, still via relay", "--error", [["What", "Waits --reest-settle 1.5 s before sending on its own session: in the first 1.5 s after re-establishment uplinks were lost (93 % in the first 0.5 s)."], ["Leaves", "After 1.5 s: sends on its own UE, releases the PC5 link (Direct Link Release); the relay reports it disconnected to the SMF."]]], "conn": ["rrc", 20, 370, "RRC connected", "N310 counts out-of-sync", null, [["What", "The nrUE is connected; its PDU sessions (own, relay) are up at the UPF."], ["Leaves", "N310 = 10 consecutive out-of-sync indications (the board hears no gNB: below −110 dBm): T310 starts."]]], "t310": ["rrc", 270, 370, "Out of sync", "T310 1 s", null, [["What", "T310 runs (1 s, from SIB1 / vnf.conf). In sync again before it expires: back to connected."], ["Leaves", "T310 expires: radio link failure. T311 starts, the UE searches for the cell."]]], "t311": ["rrc", 520, 370, "Cell search", "T311 20 s", null, [["What", "Radio link failure declared; the UE keeps its context and searches. T311 20 s since 1 Dec (10 s was shorter than the cold-store outages)."], ["Leaves", "Cell found: random access with an RRCReestablishmentRequest as Msg3. T311 expires: RRC idle, a new RRC Setup and registration."]]], "rq": ["rrc", 270, 500, "Re-establishment", "Msg1–4, then reconfig", null, [["What", "PRACH → RAR → RRCReestablishmentRequest (old C-RNTI, PCI, shortMAC-I, cause otherFailure) → RRCReestablishment → Complete → RRCReconfiguration (SRB2, DRBs resume)."], ["Core", "No core signalling: the gNB keeps the UE context, the AMF and SMF keep the PDU sessions and the address."], ["Fixes", "nrUE: Msg3 is a re-establishment request while T311 runs (rrc_UE.c); gNB: uplink HARQ feedback kept in step afterwards (gNB_scheduler_ulsch.c)."]]], "setup": ["rrc", 520, 500, "RRC setup", "registration again", "--warn", [["What", "Fallback when T311 expires: RRC Setup, NAS registration and new PDU sessions (seconds). With T311 20 s it did not happen in the 1 Dec runs."]]], "nro": ["rly", 770, 56, "NR only", "green", "--ok", [["What", "Sends its own data on its own session. Its second PDU session (DNN relay, oaitun_rly) is set up at start."], ["Leaves", "Uu RSRP inside [threshLowRelay −95, threshHighRelay −31] dBm (2 dB hysteresis to enter), settled, relay session up, not itself on a relay: it may relay."]]], "elig": ["rly", 770, 176, "May relay", "answers solicitations", "--ok", [["What", "Answers discovery solicitations with a response (0x52) in its own mode-1 grant."], ["Leaves", "Accepts a Direct Link Establishment Request: serving. Signal outside the range: NR only."]]], "serv": ["rly", 770, 296, "Relaying", "blue · NAT, SL-BSR", "--blue", [["What", "DHCPv4 server for the remote; GRE to its nrUE, MASQUERADE into the relay session. Reports the remote to the SMF (Remote UE Report, connected). Its SL-BSR tells the gNB it serves an out-of-coverage UE, so the window keeps a pool."], ["Leaves", "Release request, or 3 keep-alives lost: Remote UE Report (disconnected), NR only."]]], "wait": ["rly", 770, 416, "Waiting", "stops, ≤ 30 s", "--blue", [["What", "Hold one: the relay stops where it is while the remote's SD-RSRP is within 2 dB of −90 dBm and the remote is not back on its own UE."], ["Leaves", "Remote on its own UE, or 30 s (RELAY_WAIT_S)."]]]}, TR = [["own", "disc", "< −100 dBm", 0, "a", 0.5, null], ["disc", "link", "> −90 dBm", -8, "a", 0.5, null], ["link", "disc", "5 s / reject", -8, "b", 0.5, null], ["link", "via", "leased", 0, "r", 0.5, null], ["via", "reest", "gNB ≈ relay", 0, "a", 0.5, null], ["reest", "settle", "DRBs resume", 0, "a", 0.5, null], ["settle", "own", "1.5 s · release", 0, "r", 0.5, null], ["via", "disc", "3 keep-alives lost", 0, "r", 0.42, null], ["conn", "t310", "N310 = 10", -8, "a", 0.5, null], ["t310", "conn", "in sync", -8, "b", 0.5, null], ["t310", "t311", "T310 ends", 0, "a", 0.5, null], ["t311", "rq", "cell found", 0, "r", 0.5, null], ["rq", "conn", "0.60 s median", 0, "l", 0.45, null], ["t311", "setup", "T311 ends", 0, "r", 0.5, null], ["setup", "conn", "registration", 0, "b", 0.5, [[600, 556], [600, 574], [100, 574], [100, 426]]], ["nro", "elig", "−95…−31 dBm", 10, "l", 0.5, null], ["elig", "nro", "out of range", 10, "r", 0.5, null], ["elig", "serv", "link request", 10, "l", 0.5, null], ["serv", "elig", "release · RUR", 10, "r", 0.5, null], ["serv", "wait", "SL edge", 10, "l", 0.5, null], ["wait", "serv", "home / 30 s", 10, "r", 0.5, null]], LANES = [["rue", "Remote nrUE", "AGV C · nrUE3"], ["rsl", "Remote SL UE", "AGV C"], ["lsl", "Relay SL UE", "AGV B · DHCP"], ["lue", "Relay nrUE", "AGV B · NAT"], ["gnb", "gNB", "VNF + PNF"], ["amf", "AMF", "free5GC"], ["smf", "SMF", "free5GC + RUR"], ["upf", "UPF", "free5GC"], ["edge", "edge", "ext-dn"]], FLOW = [{"ph": "Before: the relay's own PDU session for remotes"}, {"a": "lue", "b": "gnb", "n": "ULInformationTransfer [PDU Session Establishment Request]", "k": "uu", "v": "Uu over the boards: PDCP · RLC · MAC · nrlink slot items · GenFSK · RRC SRB2 · NAS 5GMM UL NAS Transport", "f": ["PDU session ID 2, DNN relay, S-NSSAI 1/010203", "5GSM PDU Session Establishment Request inside UL NAS Transport"], "s": "TS 24.501 · TS 23.304 5.4.4", "p": "Before: the relay's own PDU session for remotes"}, {"a": "gnb", "b": "amf", "n": "Uplink NAS Transport", "k": "core", "v": "N2: NGAP over SCTP", "f": ["the NAS PDU, unchanged", "RAN UE NGAP ID, AMF UE NGAP ID"], "s": "TS 38.413", "p": "Before: the relay's own PDU session for remotes"}, {"a": "amf", "b": "smf", "n": "Nsmf_PDUSession_CreateSMContext", "k": "core", "v": "SBI: HTTP/2, JSON + the N1 SM container", "f": ["SUPI, DNN relay, PDU session ID 2"], "s": "TS 29.502", "p": "Before: the relay's own PDU session for remotes"}, {"a": "smf", "b": "upf", "n": "PFCP Session Establishment", "k": "core", "v": "N4: PFCP over UDP 8805", "f": ["PDRs and FARs for the session", "UE address from the relay pool (12.1.2.x)"], "s": "TS 29.244", "p": "Before: the relay's own PDU session for remotes"}, {"a": "amf", "b": "gnb", "n": "PDU Session Resource Setup Request", "k": "core", "v": "N2: NGAP", "f": ["UPF's N3 tunnel (TEID), QoS flow", "N1: PDU Session Establishment Accept"], "s": "TS 38.413", "p": "Before: the relay's own PDU session for remotes"}, {"a": "gnb", "b": "lue", "n": "RRCReconfiguration [DRB, Establishment Accept]", "k": "uu", "v": "Uu over the boards: PDCP · RLC · MAC · nrlink slot items · GenFSK · RRC SRB1", "f": ["a DRB for the session", "address 12.1.2.x on oaitun_rly: AGV B may relay from now on"], "s": "measured: relay sessions up at start", "p": "Before: the relay's own PDU session for remotes"}, {"ph": "AGV C drives into the cold store"}, {"a": "rue", "b": null, "n": "Uu below −100 dBm: C needs a relay (threshHighRemote). Below −110 dBm its board loses the gNB: N310, T310 1 s, radio link failure; T311 20 s runs.", "k": "note", "v": "", "f": [], "s": "", "p": "AGV C drives into the cold store"}, {"ph": "Discovery, Model B"}, {"a": "rsl", "b": "lsl", "n": "Discovery Solicitation (0x56)", "k": "pc5", "v": "PC5 over the boards: UDP over the sidelink IP · SDAP · PDCP · RLC · SL-SCH (SCI 1-A + 2-A) · GenFSK, in the window · UDP 6602 · in the pool (mode 2)", "f": ["destination Layer-2 ID ff:a6:c1 (relay discovery)", "PCD 15 B: type 1 · relay service code 0x0A6C01 (3 B) · discoverer User Info ID (6 B) · MIC (4 B, under DUIK) · UTC counter LSB (1 B)"], "s": "TS 24.554", "p": "Discovery, Model B"}, {"a": "lsl", "b": "rsl", "n": "Discovery Response (0x52)", "k": "pc5", "v": "PC5 over the boards: UDP over the sidelink IP · SDAP · PDCP · RLC · SL-SCH (SCI 1-A + 2-A) · GenFSK, in the window · UDP 6602 · in B's mode-1 grant", "f": ["to C's Layer-2 ID", "discoveree User Info ID, MIC", "C measures it: SD-RSRP above −90 dBm to select"], "s": "TS 24.554, TS 38.304 8.2", "p": "Discovery, Model B"}, {"ph": "PC5 unicast link"}, {"a": "rsl", "b": "lsl", "n": "Direct Link Establishment Request (0x01)", "k": "pc5", "v": "PC5-S over UDP 6603: L2 IDs (src 3 B, dst 3 B) · security header 1 B · MAC-I 4 B · COUNT 2 B · type 1 B · seq 2 B · IEs (tag 1 B, len 1 B, value) · plain", "f": ["source and target User Info ID, relay service code", "UE PC5 security capabilities (NEA0–2, NIA0–2), Nonce_1", "PC5 QoS flows: PFI 1 PQI 58 (positioning), PFI 2 PQI 59 (LiDAR)"], "s": "TS 24.587", "p": "PC5 unicast link"}, {"a": "lsl", "b": "rsl", "n": "Direct Link Security Mode Command (0x0D)", "k": "pc5", "v": "PC5-S over UDP 6603: L2 IDs (src 3 B, dst 3 B) · security header 1 B · MAC-I 4 B · COUNT 2 B · type 1 B · seq 2 B · IEs (tag 1 B, len 1 B, value) · integrity, new context", "f": ["chosen algorithms 128-NEA2 / 128-NIA2", "Nonce_2, KNRP ID", "the capabilities C sent, replayed"], "s": "TS 24.587, TS 33.503", "p": "PC5 unicast link"}, {"a": "rsl", "b": "lsl", "n": "Direct Link Security Mode Complete (0x0E)", "k": "pc5", "v": "PC5-S over UDP 6603: L2 IDs (src 3 B, dst 3 B) · security header 1 B · MAC-I 4 B · COUNT 2 B · type 1 B · seq 2 B · IEs (tag 1 B, len 1 B, value) · ciphered and integrity protected from here", "f": ["UE PC5 security capabilities", "KNRP-sess from Nonce_1, Nonce_2 → NRPIK, NRPEK, ESP keys"], "s": "TS 33.503", "p": "PC5 unicast link"}, {"a": "lsl", "b": "rsl", "n": "Direct Link Establishment Accept (0x02)", "k": "pc5", "v": "PC5-S over UDP 6603: L2 IDs (src 3 B, dst 3 B) · security header 1 B · MAC-I 4 B · COUNT 2 B · type 1 B · seq 2 B · IEs (tag 1 B, len 1 B, value) · ciphered", "f": ["IP address configuration: DHCPv4 server", "accepted PC5 QoS flows"], "s": "TS 24.587", "p": "PC5 unicast link"}, {"a": "lsl", "b": "rsl", "n": "RRCReconfigurationSidelink", "k": "pc5", "v": "PC5-RRC over UDP 6604, sealed as PC5-S · PC5 over the boards: UDP over the sidelink IP · SDAP · PDCP · RLC · SL-SCH (SCI 1-A + 2-A) · GenFSK, in the window", "f": ["an SL-DRB per accepted flow: index, PFI, LCID 4 / 5, priority, RLC UM (positioning) / AM (LiDAR)"], "s": "TS 38.331", "p": "PC5 unicast link"}, {"a": "rsl", "b": "lsl", "n": "RRCReconfigurationCompleteSidelink", "k": "pc5", "v": "PC5-RRC over UDP 6604", "f": ["transaction ID"], "s": "TS 38.331", "p": "PC5 unicast link"}, {"ph": "Address"}, {"a": "rsl", "b": "lsl", "n": "DHCPDISCOVER, DHCPREQUEST", "k": "pc5", "v": "DHCPv4 over UDP 68 → 67 · PC5 over the boards: UDP over the sidelink IP · SDAP · PDCP · RLC · SL-SCH (SCI 1-A + 2-A) · GenFSK, in the window", "f": ["B's slfwd runs a DHCPv4 server with its own /28 (10.40.x.0/28)"], "s": "RFC 2131", "p": "Address"}, {"a": "lsl", "b": "rsl", "n": "DHCPOFFER, DHCPACK 10.40.x.2", "k": "pc5", "v": "DHCPv4 · PC5 over the boards: UDP over the sidelink IP · SDAP · PDCP · RLC · SL-SCH (SCI 1-A + 2-A) · GenFSK, in the window", "f": ["C puts the address on its sidelink tun and binds its app socket to it", "measured: request → lease 747 ms median, 1.02 s p90"], "s": "RFC 2131 · run cover_g5", "p": "Address"}, {"ph": "Report to the core"}, {"a": "lsl", "b": "lue", "n": "lease event → the nrUE's NAS hook", "k": "host", "v": "inside AGV B: controller → fwd sidecar → nrUE NAS hook (UDP 6620)", "f": ["relay, remote, User Info ID, address, event connect"], "s": "agv_chain.py rur_5gsm", "p": "Report to the core"}, {"a": "lue", "b": "gnb", "n": "UL NAS Transport [Remote UE Report (218)]", "k": "uu", "v": "Uu over the boards: PDCP · RLC · MAC · nrlink slot items · GenFSK · RRC SRB2", "f": ["5GSM: EPD 0x2E · PSI 2 (relay session) · PTI · type 218", "IE 0x76 Remote UE context connected: User Info ID (type 1, 6 B), address type IPv4, 10.40.x.2"], "s": "TS 24.501 8.3.19, 9.11.4.29 · TS 23.304 6.5.1.2", "p": "Report to the core"}, {"a": "gnb", "b": "amf", "n": "Uplink NAS Transport", "k": "core", "v": "N2: NGAP", "f": ["the NAS PDU"], "s": "TS 38.413", "p": "Report to the core"}, {"a": "amf", "b": "smf", "n": "Nsmf_PDUSession_UpdateSMContext", "k": "core", "v": "SBI: HTTP/2 + N1 SM container", "f": ["the SMF keeps the remote UEs per session and logs each change (deploy/smf-rur)"], "s": "TS 29.502", "p": "Report to the core"}, {"a": "smf", "b": "lue", "n": "Remote UE Report Response (219)", "k": "core", "v": "N1N2MessageTransfer → NGAP Downlink NAS Transport → RRC DLInformationTransfer", "f": ["PTI echoed", "measured: report → response 97 ms median, 173 ms p90 (121 reports)"], "s": "TS 24.501 8.3.20 · run cover_g5", "p": "Report to the core"}, {"ph": "The gNB schedules the sidelink (mode 1)"}, {"a": "lue", "b": "gnb", "n": "PUSCH: SL-BSR MAC CE + SidelinkUEInformation flag", "k": "uu", "v": "items 0x14 and 0x15 in B's UL slot message (taken out by gnb_bridge before the PNF)", "f": ["SL-BSR per destination: Destination Index 5 b · LCG 3 b · Buffer Size index 8 b", "flag bit 0: relays for a UE out of coverage (keep a pool)"], "s": "TS 38.321 6.1.3.33", "p": "The gNB schedules the sidelink (mode 1)"}, {"a": "gnb", "b": "lsl", "n": "Sidelink window: grants + pool", "k": "uu", "v": "AIR_SLWIN broadcast by the gNB board after slot 9", "f": ["width (ms), then per grant: id · offset · length (100 µs units): DCI 3_0's addressee, time gap, time resource", "id 0xFF: the pool for UEs out of coverage (C)"], "s": "TS 38.212 7.3.1.4.1", "p": "The gNB schedules the sidelink (mode 1)"}, {"ph": "Data: C's positions up, commands down"}, {"a": "rsl", "b": "lsl", "n": "IP in ESP, on the SL-DRB", "k": "pc5", "v": "ESP AES-GCM-128 · PC5 over the boards: UDP over the sidelink IP · SDAP · PDCP · RLC · SL-SCH (SCI 1-A + 2-A) · GenFSK, in the window · in the pool", "f": ["src 10.40.x.2 → edge 192.168.70.132", "DSCP 34 positioning / 10 LiDAR (strict priority queues)"], "s": "TS 33.503 (user plane)", "p": "Data: C's positions up, commands down"}, {"a": "lsl", "b": "lue", "n": "GRE over AGV B's LAN", "k": "host", "v": "agvc-lan, 10.30.x.0/24", "f": ["MASQUERADE into oaitun_rly: source becomes 12.1.2.x"], "s": "", "p": "Data: C's positions up, commands down"}, {"a": "lue", "b": "gnb", "n": "PUSCH, relay session's DRB", "k": "uu", "v": "Uu over the boards: PDCP · RLC · MAC · nrlink slot items · GenFSK · in a polled UL slot", "f": ["QoS flow of the relay session"], "s": "", "p": "Data: C's positions up, commands down"}, {"a": "gnb", "b": "upf", "n": "GTP-U", "k": "core", "v": "N3: GTP-U over UDP 2152", "f": ["TEID of B's relay session"], "s": "TS 29.281", "p": "Data: C's positions up, commands down"}, {"a": "upf", "b": "edge", "n": "IP from 12.1.2.x", "k": "core", "v": "N6", "f": ["the edge logs the arrival; commands go back to this address and port"], "s": "", "p": "Data: C's positions up, commands down"}, {"a": "edge", "b": "upf", "n": "command, every 0.5 s", "k": "core", "v": "N6", "f": ["to 12.1.2.x: B's NAT knows it is C's"], "s": "", "p": "Data: C's positions up, commands down"}, {"a": "upf", "b": "gnb", "n": "GTP-U", "k": "core", "v": "N3", "f": ["TEID towards the gNB"], "s": "", "p": "Data: C's positions up, commands down"}, {"a": "gnb", "b": "lue", "n": "PDSCH, relay session", "k": "uu", "v": "Uu over the boards: PDCP · RLC · MAC · nrlink slot items · GenFSK", "f": [""], "s": "", "p": "Data: C's positions up, commands down"}, {"a": "lue", "b": "lsl", "n": "NAT back, GRE", "k": "host", "v": "agvc-lan", "f": ["destination 10.40.x.2"], "s": "", "p": "Data: C's positions up, commands down"}, {"a": "lsl", "b": "rsl", "n": "IP in ESP, in B's grant", "k": "pc5", "v": "PC5 over the boards: UDP over the sidelink IP · SDAP · PDCP · RLC · SL-SCH (SCI 1-A + 2-A) · GenFSK, in the window · B's mode-1 grant", "f": ["the command"], "s": "", "p": "Data: C's positions up, commands down"}, {"a": "rsl", "b": "lsl", "n": "Direct Link Keepalive Request / Response (0x12 / 0x13)", "k": "pc5", "v": "PC5-S over UDP 6603: L2 IDs (src 3 B, dst 3 B) · security header 1 B · MAC-I 4 B · COUNT 2 B · type 1 B · seq 2 B · IEs (tag 1 B, len 1 B, value)", "f": ["every 1 s; 3 unanswered: local release"], "s": "TS 24.587", "p": "Data: C's positions up, commands down"}, {"ph": "Back in coverage: RRC re-establishment"}, {"a": "rue", "b": null, "n": "C's gNB signal is within 3 dB of B's SD-RSRP for 0.5 s (at once when 3 dB ahead): the board syncs, T311 still runs.", "k": "note", "v": "", "f": [], "s": "", "p": "Back in coverage: RRC re-establishment"}, {"a": "rue", "b": "gnb", "n": "PRACH preamble (Msg1)", "k": "uu", "v": "nrlink PRACH item in the UE's UL slot message", "f": ["preamble index, RACH occasion"], "s": "TS 38.321 5.1", "p": "Back in coverage: RRC re-establishment"}, {"a": "gnb", "b": "rue", "n": "Random access response (Msg2)", "k": "uu", "v": "Uu over the boards: PDCP · RLC · MAC · nrlink slot items · GenFSK", "f": ["timing advance, UL grant, TC-RNTI"], "s": "", "p": "Back in coverage: RRC re-establishment"}, {"a": "rue", "b": "gnb", "n": "RRCReestablishmentRequest (Msg3)", "k": "uu", "v": "Uu over the boards: PDCP · RLC · MAC · nrlink slot items · GenFSK · CCCH", "f": ["old C-RNTI, PCI, shortMAC-I", "cause otherFailure"], "s": "TS 38.331 5.3.7", "p": "Back in coverage: RRC re-establishment"}, {"a": "gnb", "b": "rue", "n": "RRCReestablishment (Msg4)", "k": "uu", "v": "Uu over the boards: PDCP · RLC · MAC · nrlink slot items · GenFSK · SRB1", "f": ["nextHopChainingCount: new keys"], "s": "TS 38.331 5.3.7", "p": "Back in coverage: RRC re-establishment"}, {"a": "rue", "b": "gnb", "n": "RRCReestablishmentComplete", "k": "uu", "v": "Uu over the boards: PDCP · RLC · MAC · nrlink slot items · GenFSK · SRB1", "f": ["measured: 0.60 s median from the request"], "s": "run cover_g5", "p": "Back in coverage: RRC re-establishment"}, {"a": "gnb", "b": "rue", "n": "RRCReconfiguration: SRB2, DRBs resume", "k": "uu", "v": "Uu over the boards: PDCP · RLC · MAC · nrlink slot items · GenFSK · SRB1", "f": ["the PDU sessions continue: same address, no core signalling", "C then waits 1.5 s before it sends on them"], "s": "TS 38.331", "p": "Back in coverage: RRC re-establishment"}, {"ph": "Release"}, {"a": "rsl", "b": "lsl", "n": "Direct Link Release Request (0x07)", "k": "pc5", "v": "PC5-S over UDP 6603: L2 IDs (src 3 B, dst 3 B) · security header 1 B · MAC-I 4 B · COUNT 2 B · type 1 B · seq 2 B · IEs (tag 1 B, len 1 B, value)", "f": ["cause"], "s": "TS 24.587", "p": "Release"}, {"a": "lsl", "b": "rsl", "n": "Direct Link Release Accept (0x08)", "k": "pc5", "v": "PC5-S over UDP 6603: L2 IDs (src 3 B, dst 3 B) · security header 1 B · MAC-I 4 B · COUNT 2 B · type 1 B · seq 2 B · IEs (tag 1 B, len 1 B, value)", "f": [], "s": "TS 24.587", "p": "Release"}, {"a": "lue", "b": "gnb", "n": "UL NAS Transport [Remote UE Report: disconnected]", "k": "uu", "v": "Uu over the boards: PDCP · RLC · MAC · nrlink slot items · GenFSK", "f": ["IE 0x70 Remote UE context disconnected"], "s": "TS 24.501 8.3.19", "p": "Release"}, {"a": "gnb", "b": "smf", "n": "→ AMF → SMF: UpdateSMContext", "k": "core", "v": "N2 NGAP, then SBI", "f": ["the SMF drops C from B's relay session"], "s": "", "p": "Release"}, {"a": "smf", "b": "lue", "n": "Remote UE Report Response", "k": "core", "v": "SBI, N2, RRC", "f": [], "s": "TS 24.501 8.3.20", "p": "Release"}];
+  const W = 160, H = 56;
+  // ---- states
+  const G = {};
+  for (const [id, [m, x, y, t, s, led, det]] of Object.entries(ST)) {
+    const g = el("g", { class: "pr-st", tabindex: 0, role: "button", "aria-label": `${t}: ${s}` }, $p("pr-st"));
+    el("rect", { class: "box", x, y, width: W, height: H, rx: 6 }, g);
+    if (led) el("rect", { class: "bar", x, y, width: 6, height: H, rx: 2, style: `fill:var(${led})` }, g);
+    el("text", { class: "t", x: x + 16, y: y + 23 }, g).textContent = t;
+    el("text", { class: "s", x: x + 16, y: y + 42 }, g).textContent = s;
+    g.onclick = () => pickState(id); g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickState(id); } };
+    G[id] = g;
+  }
+  const edge = (r, tx, ty) => {                            // where the line from the box centre towards (tx, ty) leaves the box
+    const cx = r[1] + W / 2, cy = r[2] + H / 2, dx = tx - cx, dy = ty - cy;
+    const k = Math.min(Math.abs((W / 2) / (dx || 1e-9)), Math.abs((H / 2) / (dy || 1e-9)));
+    return [cx + dx * k, cy + dy * k];
+  };
+  const lab = (x, y, side, text) => {
+    const o = { a: [0, -7, "middle"], b: [0, 15, "middle"], l: [-8, 4, "end"], r: [8, 4, "start"] }[side];
+    el("text", { class: "pr-trl", x: x + o[0], y: y + o[1], "text-anchor": o[2] }, $p("pr-tr")).textContent = text;
+  };
+  for (const [a, b, text, off, side, at, route] of TR) {
+    if (route) {
+      el("polyline", { class: "pr-tr", points: route.map(p => p.join(",")).join(" "), "marker-end": "url(#pr-ar)" }, $p("pr-tr"));
+      lab((route[1][0] + route[2][0]) / 2, route[1][1], side, text); continue;
+    }
+    const A = ST[a], B = ST[b];
+    const ac = [A[1] + W / 2, A[2] + H / 2], bc = [B[1] + W / 2, B[2] + H / 2];
+    const len = Math.hypot(bc[0] - ac[0], bc[1] - ac[1]), nx = -(bc[1] - ac[1]) / len * off, ny = (bc[0] - ac[0]) / len * off;
+    const p1 = edge(A, bc[0] + nx, bc[1] + ny), p2 = edge(B, ac[0] + nx, ac[1] + ny);
+    const q1 = [p1[0] + nx, p1[1] + ny], q2 = [p2[0] + nx, p2[1] + ny];
+    el("line", { class: "pr-tr", x1: q1[0], y1: q1[1], x2: q2[0], y2: q2[1], "marker-end": "url(#pr-ar)" }, $p("pr-tr"));
+    lab(q1[0] + (q2[0] - q1[0]) * at, q1[1] + (q2[1] - q1[1]) * at, side, text);
+  }
+  function pickState(id) {
+    for (const k in G) G[k].classList.toggle("sel", k === id);
+    const [m, , , t, s, led, det] = ST[id];
+    const mach = { rem: "Remote AGV · PC5 side", rrc: "Remote AGV · own NR link (RRC)", rly: "Relay AGV" }[m];
+    const outs = TR.filter(x => x[0] === id).map(x => `${ST[x[1]][3]} <span style="color:var(--text-muted)">(${esc(x[2])})</span>`);
+    $p("pr-sd").innerHTML = `<span class="k">${mach}</span><h3>${esc(t)}</h3><div class="sub">${esc(s)}</div><dl>` +
+      det.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join("") +
+      (outs.length ? `<div><dt>Next</dt><dd>${outs.join("<br>")}</dd></div>` : "") + "</dl>";
+  }
+  pickState("via");
+  // ---- message flow
+  const X = i => 70 + i * 107.5, LI = Object.fromEntries(LANES.map((l, i) => [l[0], i]));
+  for (const [i, [id, t, s]] of LANES.entries()) {
+    el("text", { class: "pr-ln", x: X(i), y: 23, "text-anchor": "middle" }, $p("pr-head")).textContent = t;
+    el("text", { class: "pr-lns", x: X(i), y: 42, "text-anchor": "middle" }, $p("pr-head")).textContent = s;
+  }
+  const svg = $p("pr-fsvg"), RH = 34, PH = 32;
+  let y = 8, n = 0; const rows = [], phases = [];
+  const lifeG = el("g", {}, svg), bodyG = el("g", {}, svg);
+  for (const f of FLOW) {
+    if (f.ph) { const g = el("g", { class: "pr-phase" }, bodyG); el("rect", { x: 0, y, width: 1000, height: PH - 6 }, g); el("text", { x: 12, y: y + 18 }, g).textContent = f.ph; phases.push([f.ph, y, rows.length]); y += PH; continue; }
+    if (f.k === "note") {
+      const g = el("g", { class: "pr-note" }, bodyG), x0 = X(LI[f.a]) - 40;
+      el("rect", { x: x0, y: y + 2, width: 1000 - x0 - 12, height: 40, rx: 3 }, g);
+      const words = f.n.split(" "); let l1 = "", l2 = ""; for (const w of words) (l1.length + w.length < (1000 - x0 - 30) / 7 && !l2 ? (l1 += (l1 ? " " : "") + w) : (l2 += (l2 ? " " : "") + w));
+      el("text", { x: x0 + 10, y: y + 18 }, g).textContent = l1; el("text", { x: x0 + 10, y: y + 35 }, g).textContent = l2;
+      y += 48; continue;
+    }
+    n++;
+    const a = X(LI[f.a]), b = X(LI[f.b]), g = el("g", { class: "pr-msg", tabindex: -1, role: "listitem", "aria-label": `${n}. ${f.n}` }, bodyG);
+    el("rect", { class: "hit", x: 0, y, width: 1000, height: RH }, g);
+    el("text", { class: "n", x: 6, y: y + 22 }, g).textContent = String(n).padStart(2, "0");
+    const yl = y + RH - 9, dir = b > a ? 1 : -1;
+    el("line", { class: "k-" + f.k, x1: a, y1: yl, x2: b - dir * 7, y2: yl }, g);
+    el("path", { class: "f-" + f.k, d: `M${b} ${yl} l${-dir * 9} -5 v10 z` }, g);
+    el("circle", { class: "f-" + f.k, cx: a, cy: yl, r: 3 }, g);
+    const lx = (a + b) / 2, t = el("text", { class: "m", x: Math.min(Math.max(lx, 150), 860), y: yl - 6, "text-anchor": "middle" }, g);
+    t.textContent = f.n;
+    f.i = rows.length; f.no = n; f.y = y; rows.push([g, f]);
+    g.onclick = () => pick(f.i, false);
+    y += RH;
+  }
+  y += 8;
+  svg.setAttribute("viewBox", `0 0 1000 ${y}`);
+  for (let i = 0; i < LANES.length; i++) el("line", { class: "pr-life", x1: X(i), x2: X(i), y1: 0, y2: y }, lifeG);
+  for (const [name, py, ri] of phases) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = name;
+    b.onclick = () => pick(ri, true); $p("pr-ph").appendChild(b); b._ri = ri;
+  }
+  const KN = { pc5: ["PC5 · over the boards", "--magenta"], uu: ["Uu · over the boards", "--blue"], core: ["5G core", "--navy"], host: ["inside the AGV", "--idle"] };
+  let cur = 0, playing = false, timer = null;
+  function pick(i, scroll) {
+    cur = Math.max(0, Math.min(rows.length - 1, i));
+    rows.forEach(([g], k) => g.classList.toggle("sel", k === cur));
+    const f = rows[cur][1], [kn, kc] = KN[f.k];
+    const from = LANES[LI[f.a]][1], to = LANES[LI[f.b]][1];
+    $p("pr-fd").innerHTML = `<span class="k"><i style="border-color:var(${kc})"></i>${kn}</span>` +
+      `<h3>${String(f.no).padStart(2, "0")} · ${esc(f.n)}</h3><div class="sub">${esc(from)} → ${esc(to)}</div><dl>` +
+      (f.v ? `<div><dt>Carried by</dt><dd>${esc(f.v)}</dd></div>` : "") +
+      (f.f.filter(Boolean).length ? `<div><dt>Contents</dt><dd><ul>${f.f.filter(Boolean).map(x => `<li>${esc(x)}</li>`).join("")}</ul></dd></div>` : "") +
+      (f.s ? `<div><dt>Spec · source</dt><dd>${esc(f.s)}</dd></div>` : "") + `<div><dt>Phase</dt><dd>${esc(f.p)}</dd></div></dl>`;
+    $p("pr-pos").textContent = `${cur + 1} / ${rows.length}`;
+    let ph = null; for (const b of $p("pr-ph").children) if (b._ri <= cur) ph = b;
+    for (const b of $p("pr-ph").children) b.setAttribute("aria-current", b === ph ? "true" : "false");
+    if (scroll) {                                            // keep the selected row in view inside the scroller
+      const body = $p("pr-body"), sc = body.clientWidth / 1000, top = f.y * sc, bot = (f.y + RH) * sc;
+      if (top < body.scrollTop + 40 || bot > body.scrollTop + body.clientHeight - 20) body.scrollTo({ top: Math.max(0, top - 80), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
+  }
+  const step = d => pick(cur + d, true);
+  const setPlay = on => { playing = on; $p("pr-play").textContent = on ? "Pause" : "Play"; clearInterval(timer); if (on) timer = setInterval(() => { if ($p("prflow").hidden) return; if (cur >= rows.length - 1) setPlay(false); else step(1); }, 2600); };
+  $p("pr-play").onclick = () => setPlay(!playing);
+  $p("pr-prev").onclick = () => step(-1); $p("pr-next").onclick = () => step(1);
+  $p("pr-body").addEventListener("keydown", e => {
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") { e.preventDefault(); step(1); }
+    if (e.key === "ArrowUp" || e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
+  });
+  pick(0, false);
+})();
+
+// ---------------------------------------------------------------- nFAPI tab: packet formats per hop, and the wrapping of one TB
+(function formats() {
+  const $f = id => document.getElementById(id);
+  if (!$f("fm-hops")) return;
+  const HOPS = [{"id": "p7", "grp": "Downlink", "n": "01", "t": "VNF → PNF", "w": "nFAPI P7 request", "tr": "UDP · big-endian · one or more per slot", "src": "open-nFAPI nfapi_nr_interface.h, fapi/src/nr_fapi_p7.c", "d": "The VNF's MAC sends each slot's schedule: DL_TTI.request (0x80: PDCCH, PDSCH, SSB PDUs), UL_TTI.request (0x81), UL_DCI.request (0x83) and TX_DATA.request (0x84: the MAC PDUs).", "blocks": [["P7 header, every message", [["phy_id", 2, "PHY instance", "id"], ["message_id", 2, "0x80 DL_TTI · 0x81 UL_TTI · 0x83 UL_DCI · 0x84 TX_DATA · 0x82 SLOT.indication (PNF → VNF)", "hdr"], ["message_length", 4, "bytes of the body", "len"], ["m_segment_sequence", 2, "M bit, segment number, sequence number (large messages are segmented)", "hdr"], ["checksum", 4, "CRC-32 of the body (0 when not used)", "chk"], ["transmit_timestamp", 4, "sender's time stamp", "hdr"]]], ["TX_DATA.request body", [["SFN", 2, "system frame number 0–1023", "id"], ["Slot", 2, "slot 0–19", "id"], ["Number of PDUs", 2, "", "len"], ["PDU length", 4, "per PDU", "len"], ["PDU index", 2, "matches the PDSCH PDU in DL_TTI.request", "id"], ["num TLVs", 4, "", "len"], ["TLV tag", 2, "0: value inline, 1: by reference", "hdr"], ["TLV length", 4, "", "len"], ["MAC PDU", null, "the transport block", "body"]]], ["DL_TTI.request body", [["SFN", 2, "", "id"], ["Slot", 2, "", "id"], ["nPDUs", 1, "", "len"], ["nGroup", 1, "UE groups", "len"], ["PDU type", 2, "0 PDCCH · 1 PDSCH · 3 SSB", "hdr"], ["PDU size", 2, "", "len"], ["PDU configuration", null, "per type (SCF 222): BWP, CORESET and DCIs; PDSCH allocation, MCS, RNTI; SSB index, PCI", "body"]]]]}, {"id": "nl", "grp": "Downlink", "n": "02", "t": "PNF → gnb_bridge", "w": "nrlink DL_SLOT", "tr": "UDP · little-endian · one per slot, lockstep", "src": "nrlink_proto.h, nrlink_gnb.c (OAI patch)", "d": "The PNF's nrlink hook turns the slot's P7 requests into one slot message of items, and waits for the bridge's UL_RESULT before the next slot.", "blocks": [["Slot message header", [["magic", 1, "0x4E 'N'", "hdr"], ["type", 1, "1 DL_SLOT · 2 UL_SLOT · 3 UL_RESULT · 4 HELLO", "hdr"], ["sfn", 2, "", "id"], ["slot", 1, "", "id"], ["flags", 1, "bit 0 UL_POLL: UL_TTI has PDUs, poll the UEs", "hdr"], ["rnti", 2, "UL_SLOT: the UE's C-RNTI (0 before random access)", "id"], ["n_items", 2, "", "len"]]], ["Each item", [["type", 1, "0x01 SSB · 0x02 DCI · 0x03 TB · 0x04 ULGRANT", "hdr"], ["len", 2, "body bytes", "len"], ["body", null, "below", "body"]]], ["SSB 0x01 (10 B)", [["mib", 3, "as the UE PHY reports it", "body"], ["xtra_byte", 1, "", "body"], ["ssb_index", 1, "", "id"], ["lmax", 1, "", "body"], ["cell_id", 2, "PCI", "id"], ["ssb_start_subcarrier", 2, "", "body"]]], ["DCI 0x02 (5 B + payload)", [["rnti", 2, "", "id"], ["cce_index", 1, "", "body"], ["aggregation_level", 1, "", "body"], ["nbits", 1, "", "len"], ["payload", null, "⌈nbits / 8⌉ B, P7 byte order", "body"]]], ["TB 0x03 (4 B + data)", [["rnti", 2, "", "id"], ["tb_len", 2, "", "len"], ["data", null, "the MAC PDU from TX_DATA", "body"]]], ["ULGRANT 0x04 (4 B)", [["rnti", 2, "a PUSCH scheduled in this slot", "id"], ["tb_len", 2, "for the gNB board's LED", "len"]]]]}, {"id": "slip", "grp": "Downlink", "n": "03", "t": "gnb_bridge → gNB board", "w": "SLIP frame, TX", "tr": "USB serial (MCU-Link VCOM) · 1 Mbaud", "src": "nrlink.py Board._send, firmware nrlink.c", "d": "The bridge cuts the slot message into radio packets of at most 255 B (7 B air header + 248 B) and sends each to the board in a SLIP frame; the board answers TXDONE.", "blocks": [["SLIP frame", [["END", 1, "0xC0", "hdr"], ["msg type", 1, "0x01 TX · 0x09 SLQ (stage a sidelink packet) · 0x02 LED · 0x03 CFG · 0x08 SLCFG", "hdr"], ["radio payload", null, "≤ 255 B; 0xC0 → DB DC, 0xDB → DB DD", "body"], ["END", 1, "0xC0", "hdr"]]], ["Radio payload: air header (7 B) + chunk", [["kind", 1, "0x01 DL · 0x02 POLL · 0x03 UL · 0x08 SLWIN · 0x0A beacon · 0x0B sidelink items", "hdr"], ["ue_id / link", 1, "0 for DL (broadcast); the polled UE; the sending AGV", "id"], ["sfn / seq", 2, "", "id"], ["slot", 1, "", "id"], ["frag", 1, "this fragment", "len"], ["nfrag", 1, "fragments of the message", "len"], ["chunk", null, "≤ 248 B of the slot message", "body"]]]]}, {"id": "air", "grp": "Downlink", "n": "04", "t": "gNB board → UE boards", "w": "GenFSK radio packet", "tr": "2402 MHz · 1 Mbit/s GFSK · no ARQ", "src": "firmware nrlink.c (GENFSK packet, CRC and whitening configuration)", "d": "Every board hears it; each UE board passes it up with its RSSI. 10 B of radio overhead per packet: a full 255 B packet is 2.1 ms on the air.", "blocks": [["Radio packet", [["preamble", 1, "the radio's minimum", "hdr"], ["sync address", 4, "0x4E525F35 'NR_5' (3 + 1 B on air)", "hdr"], ["H0", 1, "8 bits, unused (0)", "hdr"], ["length", 1, "payload bytes", "len"], ["payload", null, "≤ 255 B: air header + chunk", "body"], ["CRC", 3, "24 bit, polynomial 0x65B, seed 0x555555; whitened from H0 through the CRC", "chk"]]]]}, {"id": "rx", "grp": "Downlink", "n": "05", "t": "UE board → controller", "w": "SLIP frame, RX", "tr": "USB serial · 1 Mbaud (AGV C: via its Pico)", "src": "firmware nrlink.c, nrlink.py Board._dispatch", "d": "The controller (as each UE board's bridge) reassembles the fragments by (kind, ue_id, sfn, slot) and hands the whole slot message to the nrUE.", "blocks": [["SLIP frame", [["END", 1, "0xC0", "hdr"], ["msg type", 1, "0x82 RX · 0x81 TXDONE · 0x8A SLDONE", "hdr"], ["rssi", 1, "int8, dBm", "body"], ["timestamp", 4, "board receive time", "id"], ["radio payload", null, "air header + chunk", "body"], ["END", 1, "0xC0", "hdr"]]]]}, {"id": "ue", "grp": "Downlink", "n": "06", "t": "controller → nrUE", "w": "nrlink DL_SLOT", "tr": "UDP · little-endian", "src": "nrlink_ue.c (OAI patch), agv_chain.py", "d": "The same slot message the PNF sent (hop 02). nrlink_ue.c replaces the nrUE's PHY: SSB → MIB, DCI → DCI indications, TB → DLSCH with CRC ok.", "blocks": [["Slot message", [["header", 10, "magic, type 1, sfn, slot, flags, rnti, n_items", "hdr"], ["items", null, "SSB, DCI, TB as in hop 02", "body"]]]]}, {"id": "poll", "grp": "Uplink", "n": "07", "t": "gNB board ⇄ UE board", "w": "POLL, then UL", "tr": "2402 MHz · in each UL slot, per attached UE", "src": "gnb_bridge.py poll, ue_bridge / agv_chain.py", "d": "In a slot with UL PDUs the gNB board polls each attached UE's board; the UE's answer is its UL_SLOT message in air packets of kind 0x03. No answer in time is DTX.", "blocks": [["POLL: air header only (7 B)", [["kind", 1, "0x02", "hdr"], ["ue_id", 1, "the polled UE", "id"], ["sfn", 2, "", "id"], ["slot", 1, "", "id"], ["frag", 1, "0", "len"], ["nfrag", 1, "1", "len"]]], ["UL: air header + UL_SLOT chunk", [["air header", 7, "kind 0x03, ue_id, sfn, slot, frag, nfrag", "hdr"], ["UL_SLOT", null, "header (type 2, rnti = C-RNTI) + items, hop 08", "body"]]]]}, {"id": "uls", "grp": "Uplink", "n": "08", "t": "nrUE → controller", "w": "nrlink UL_SLOT", "tr": "UDP · little-endian", "src": "nrlink_proto.h, nrlink.py (mode 1 items)", "d": "What the nrUE's MAC transmits in the slot, as items. With mode 1 the controller adds the AGV's SL-BSR; gnb_bridge takes those two out before the PNF.", "blocks": [["PUSCH 0x11 (5 B + data)", [["rnti", 2, "", "id"], ["harq_pid", 1, "HARQ process", "id"], ["tb_len", 2, "", "len"], ["data", null, "the UL MAC PDU", "body"]]], ["UCI 0x12 (19 B)", [["rnti", 2, "", "id"], ["format", 1, "PUCCH format", "hdr"], ["n_harq", 1, "", "len"], ["ack_payload", 4, "HARQ-ACK bits", "body"], ["n_sr", 1, "", "len"], ["sr_payload", 1, "scheduling request", "body"], ["n_bit", 1, "format 2–4: UCI bits", "len"], ["payload", 8, "harq | sr | csi", "body"]]], ["PRACH 0x13 (3 B)", [["preamble_index", 1, "", "body"], ["num_ra", 1, "frequency occasion", "id"], ["start_symbol", 1, "", "id"]]], ["SL-BSR 0x14 (2 B per destination)", [["Destination Index | LCG", 1, "5 bits | 3 bits", "id"], ["Buffer Size index", 1, "8 bits (TS 38.321 6.1.3.33)", "body"]]], ["SL UE information 0x15 (1 B)", [["flags", 1, "bit 0: relays for a UE out of coverage (the window keeps a pool)", "hdr"]]]]}, {"id": "ulr", "grp": "Uplink", "n": "09", "t": "gnb_bridge → PNF", "w": "nrlink UL_RESULT", "tr": "UDP · little-endian · also the slot's ack", "src": "gnb_bridge.py, nrlink_gnb.c indicate()", "d": "All UEs' UL items for the slot (PUSCH, UCI, PRACH), sent when the polls are done: it releases the PNF to the next slot.", "blocks": [["Slot message", [["magic", 1, "0x4E", "hdr"], ["type", 1, "3 UL_RESULT", "hdr"], ["sfn", 2, "", "id"], ["slot", 1, "", "id"], ["flags", 1, "0", "hdr"], ["rnti", 2, "0", "id"], ["n_items", 2, "", "len"], ["items", null, "PUSCH 0x11, UCI 0x12, PRACH 0x13 of every polled UE", "body"]]]]}, {"id": "ind", "grp": "Uplink", "n": "10", "t": "PNF → VNF", "w": "nFAPI P7 indications", "tr": "UDP · big-endian", "src": "nrlink_gnb.c indicate(), fapi/src/nr_fapi_p7.c", "d": "The PNF matches the items to UL_TTI.request and reports what a PHY would: a PUSCH it scheduled but did not get is a CRC error (DTX); a PUCCH with nothing is DTX.", "blocks": [["CRC.indication (0x86) body", [["SFN", 2, "", "id"], ["Slot", 2, "", "id"], ["NumCRCs", 2, "", "len"], ["Handle", 4, "the UL_TTI PUSCH PDU's", "id"], ["RNTI", 2, "", "id"], ["HarqID", 1, "", "id"], ["TbCrcStatus", 1, "0 ok · 1 error or not received", "chk"], ["NumCb", 2, "", "len"], ["CbCrcStatus", null, "per code block", "chk"], ["UL_CQI", 1, "255 when received", "body"], ["TimingAdvance", 2, "31", "body"], ["RSSI", 2, "", "body"]]], ["RX_DATA.indication (0x85) body", [["SFN", 2, "", "id"], ["Slot", 2, "", "id"], ["Number of PDUs", 2, "", "len"], ["Handle", 4, "", "id"], ["RNTI", 2, "", "id"], ["HarqID", 1, "", "id"], ["PDU length", 4, "0 when not received", "len"], ["UL_CQI", 1, "", "body"], ["TimingAdvance", 2, "", "body"], ["RSSI", 2, "", "body"], ["PDU", null, "the UL MAC PDU", "body"]]], ["Also", [["UCI.indication (0x87)", null, "HARQ-ACK, SR, CSI from the UCI items", "body"], ["RACH.indication (0x89)", null, "preamble index, symbol, slot, frequency index", "body"]]]]}, {"id": "slwin", "grp": "Sidelink", "n": "11", "t": "gNB board → all boards", "w": "Sidelink window (grants)", "tr": "2402 MHz · after slot 9 of each TDD period", "src": "gnb_bridge.py, nrlink.py SL_GRANT, firmware nrlink.c", "d": "The gNB's mode-1 scheduling: each reporting AGV gets a slice sized to its SL-BSR, then a pool for an AGV out of coverage. The boards read it themselves and send their staged packets in their grant.", "blocks": [["Radio payload", [["air header", 7, "kind 0x08, link 0, sfn, slot, 0, 1", "hdr"], ["width", 2, "window, ms", "len"], ["n", 1, "grants", "len"], ["id", 1, "the UE's grant id; 0xFF the pool (mode 2)", "id"], ["offset", 2, "100 µs units: DCI 3_0's time gap", "id"], ["length", 2, "100 µs units: time resource", "len"]]]]}, {"id": "slm", "grp": "Sidelink", "n": "12", "t": "sidelink nrUE ⇄ controller", "w": "SLM RUN / DONE", "tr": "UDP · little-endian · paced in real time", "src": "nrlink_sl.c (sidelink tree), sl_bridge.py", "d": "nrlink_sl.c replaces the sidelink UE's PHY. The controller runs it slot by slot (RUN) with what the peer sent; the UE answers DONE with what its MAC transmits.", "blocks": [["Header (9 B)", [["magic", 1, "0x53 'S'", "hdr"], ["type", 1, "1 HELLO · 2 RUN · 3 DONE", "hdr"], ["n_items", 2, "", "len"], ["abs_slot", 4, "slot to reach", "id"], ["flags", 1, "DONE: bit 0 TX slot is sidelink, bit 1 synchronised", "hdr"]]], ["Each item (7 B + body)", [["type", 1, "1 PSBCH · 2 PSCCH + PSSCH", "hdr"], ["slot", 4, "target absolute slot", "id"], ["len", 2, "", "len"], ["body", null, "below", "body"]]], ["PSBCH 1 (6 B)", [["payload", 4, "", "body"], ["slss_id", 2, "", "id"]]], ["PSCCH + PSSCH 2 (23 B + TB)", [["sci1_bits", 1, "", "len"], ["sci1", 8, "SCI 1-A", "body"], ["sci2_bits", 1, "", "len"], ["sci2", 8, "SCI 2-A: source / destination L2 IDs, HARQ", "body"], ["harq_pid", 1, "", "id"], ["tb_size", 4, "", "len"], ["data", null, "SL-SCH transport block without trailing zeros", "body"]]]]}, {"id": "slx", "grp": "Sidelink", "n": "13", "t": "AGV board → AGV board", "w": "Sidelink items, in the grant", "tr": "2402 MHz · staged on the board (SLQ), sent in its grant", "src": "agv_chain.py AIR_SLX, window_jobs", "d": "One message per board and window with the items of both of its sidelink UEs (one per pair it belongs to); the receiving controller hands each part to the paired UE.", "blocks": [["Radio payload", [["air header", 7, "kind 0x0B, sending AGV, seq, 0, frag, nfrag", "hdr"], ["n parts", 1, "", "len"], ["link", 1, "0 A–B · 1 B–C · 2 C–A", "id"], ["side", 1, "sync reference 0 / nearby 1", "id"], ["len", 2, "", "len"], ["n_items", 2, "", "len"], ["items", null, "as in hop 12", "body"]]]]}];
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  let grp = null;
+  for (const h of HOPS) {
+    if (h.grp !== grp) { grp = h.grp; const t = document.createElement("h4"); t.textContent = grp; $f("fm-hops").appendChild(t); }
+    const b = document.createElement("button"); b.type = "button"; b.dataset.id = h.id; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = `<span class="nn">${h.n}</span><span class="tt">${esc(h.t)}</span><span class="ww">${esc(h.w)}</span>`;
+    b.onclick = () => show(h.id); $f("fm-hops").appendChild(b);
+  }
+  const KEY = '<div class="fm-key"><span><i class="g-hdr"></i>header, type</span><span><i class="g-id"></i>address, slot, id</span><span><i class="g-len"></i>length, count</span><span><i class="g-body"></i>payload</span><span><i class="g-chk"></i>check, status</span></div>';
+  function show(id) {
+    const h = HOPS.find(x => x.id === id);
+    for (const b of $f("fm-hops").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.id === id ? "true" : "false");
+    let o = `<h3>${h.n} · ${esc(h.t)}: ${esc(h.w)}</h3><div class="tr">${esc(h.tr)}</div><p>${esc(h.d)}</p>${KEY}`;
+    for (const [title, fields] of h.blocks) {
+      const fixed = fields.every(f => f[1] !== null), tot = fields.reduce((a, f) => a + (f[1] || 0), 0);
+      o += `<div class="fm-blk"><h5>${esc(title)}${fixed && fields.length > 1 && !title.includes("(") ? ` · ${tot} B` : ""}</h5><div class="fm-bar" role="img" aria-label="${esc(title)} layout">`;
+      for (const [nm, sz, , g] of fields) o += `<span class="g-${g}" style="flex:${sz === null ? 6 : Math.max(1, Math.min(sz, 10))} 1 0" title="${esc(nm)}">${esc(nm)}<b>${sz === null ? "n" : sz} B</b></span>`;
+      o += `</div><div class="fm-tw"><table class="fm-tbl"><colgroup><col style="width:72px"><col style="width:64px"><col style="width:200px"><col></colgroup><thead><tr><th style="text-align:right">Offset</th><th style="text-align:right">Bytes</th><th>Field</th><th>Meaning</th></tr></thead><tbody>`;
+      let off = 0, var_ = false;
+      for (const [nm, sz, mean] of fields) {
+        o += `<tr><td class="o">${var_ ? "–" : off}</td><td class="z">${sz === null ? "n" : sz}</td><td class="f">${esc(nm)}</td><td>${esc(mean)}</td></tr>`;
+        if (sz === null) var_ = true; else off += sz;
+      }
+      o += "</tbody></table></div></div>";
+    }
+    $f("fm-main").innerHTML = o + `<div class="fm-src">Source: ${esc(h.src)}</div>`;
+  }
+  show("p7");
+  // ---- one TB through the hops (downlink)
+  function rows(n) {
+    const dci = 3 + 5 + 5;                                   // DCI item: header, fields, a 1_1 payload of ~37 bits
+    const p7 = 18 + 6 + 4 + 2 + 4 + 2 + 4;                   // P7 header, TX_DATA body and one PDU with one TLV
+    const nl = 10 + dci + 3 + 4;                             // slot message header, DCI item, TB item header + fields
+    const msg = n + nl, k = Math.ceil(msg / 248), air = msg + 7 * k;
+    return [["MAC PDU", "what the MAC scheduled", n, 0, `${n} B`],
+            ["01 nFAPI P7", "TX_DATA.request", n, p7, `${n + p7} B`],
+            ["02 nrlink slot message", "DL_SLOT, DCI + TB items", n, nl, `${msg} B`],
+            ["03 radio payloads", `${k} packet${k > 1 ? "s" : ""}, 7 B air header each`, n, nl + 7 * k, `${air} B`],
+            ["03 SLIP to the board", `${k} frame${k > 1 ? "s" : ""}, END + type + END`, n, nl + 10 * k, `${air + 3 * k} B`],
+            ["04 on the air", "10 B radio overhead a packet", n, nl + 17 * k, `${((air + 10 * k) * 8 / 1000).toFixed(2)} ms`]];
+  }
+  function draw() {
+    const n = +$f("fm-n").value; $f("fm-nv").textContent = `${n} B`;
+    const R = rows(n), max = Math.max(...R.map(r => r[2] + r[3]));
+    $f("fm-rows").innerHTML = R.map(([nm, sub, body, hdr, v]) => `<div class="fm-row"><div class="nm">${nm}<small>${sub}</small></div>` +
+      `<div class="bx"><span class="g-body" style="width:${100 * body / max}%"></span>${hdr ? `<span class="g-hdr" style="width:${100 * hdr / max}%"></span>` : ""}</div><div class="v">${v}</div></div>`).join("");
+  }
+  $f("fm-n").addEventListener("input", draw); draw();
 })();
 
 // ---------------------------------------------------------------- Slides tab
