@@ -1443,6 +1443,7 @@ class CoverGw(DualGw):
         self.entries = zone_entries()
         self.upq = {}
         self.slhold = {}
+        self.slwait_end = {}                          # when a relay last gave up waiting for the AGV it carries
         self.slhold_t = {}                             # when a sidelink hold began (a relay waits RELAY_WAIT_S at most)
         super().__init__(args)
         for i, a in enumerate(self.fleet.a):
@@ -1566,8 +1567,8 @@ class CoverGw(DualGw):
                 if not others:
                     continue
                 relay = any(self.serv.get(j) == i for j in others)
-                if self.fleet.hold[i] is not None:
-                    want[i] = self.fleet.hold[i]
+                if self.fleet.hold[i] is not None and self.slhold.get(i) is None:
+                    want[i] = self.fleet.hold[i]       # a sidelink hold is not carried over: it has its own rules and limit
                 else:
                     s = self.fleet.a[i]["s"]
                     for e in self.entries:
@@ -1609,12 +1610,19 @@ class CoverGw(DualGw):
             # where it is (between the cold store and the gNB) until it is, for at most RELAY_WAIT_S
             for g in ready:
                 rs = [r for r, gg in self.serv.items() if gg == g and not self.ready(r)]
+                # a remote that drives right behind its relay cannot get anywhere while the relay waits: stopping would
+                # stop both for good (the remote, short of coverage, never re-attaches), so the relay drives on
+                rs = [r for r in rs if self.next_ahead(r) != g]
                 if not rs or (want[g] is not None and self.slhold.get(g) is None):
                     continue
                 since = self.slhold_t.get(g)
                 if self.fleet.hold[g] is not None and (self.slhold.get(g) or "").startswith("waiting for AGV"):
                     if since is not None and now - since < self.RELAY_WAIT_S:
                         want[g], why[g] = self.fleet.hold[g], self.slhold[g]
+                    else:
+                        self.slwait_end[g] = now           # waited long enough: drive on, and do not stop again at once
+                    continue
+                if now - self.slwait_end.get(g, -1e9) < 2 * self.RELAY_WAIT_S:
                     continue
                 if any(self.sl_edge(r, g) for r in rs):
                     want[g] = (self.fleet.a[g]["s"] + 0.3) % LOOP
@@ -1639,6 +1647,11 @@ class CoverGw(DualGw):
                     print(f"{time.strftime('%T')} AGV {NAMES[i]}: no AGV on the sidelink needs it, moving on" if self.args.hold == "one" else f"{time.strftime('%T')} AGV {NAMES[i]}: another AGV has a session again, moving on", flush=True)
                     self.log("hold", agv=i, on=0)
                 self.fleet.hold[i] = want[i]
+
+    def next_ahead(self, i):
+        """The AGV directly ahead of AGV i along the loop (the one a platoon follower keeps its gap to)."""
+        s = self.fleet.a[i]["s"]
+        return min((j for j in range(3) if j != i), key=lambda j: (self.fleet.a[j]["s"] - s) % LOOP)
 
     def sl_edge(self, i, g):
         """Is AGV i about to drive out of its relay g's reach? Here: the relay no longer SL_MARGIN m nearer than the gNB."""

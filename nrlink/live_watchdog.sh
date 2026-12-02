@@ -7,7 +7,9 @@
 #         same arguments (it finds the board by itself, also on its new /dev/ttyACM*)
 #   ue:   a sidelink nrUE agvc-sl*/agvc-slf* exited (e.g. "sci1_size == len" assertion) -> docker start it
 #         (and restart the forwarder in its network namespace);
-#         oai-nrue1..3 removed -> recreate them (the chain controller only starts/stops them)
+#         oai-nrue1..3 removed -> recreate them (the chain controller only starts/stops them);
+#         the AGVs have not moved for STALL_S (a deadlock of their hold rules, 2 Dec) -> keep the agent's log as
+#         logs/live_agent.stall-<time>.log and restart the live run (detached: it restarts this watchdog too)
 # Every action is logged to logs/live_watchdog.log (stdout).
 set -u
 ROLE=${1:?core|ue}
@@ -16,6 +18,8 @@ PID=$HERE/logs/pids
 EVERY=${WATCHDOG_EVERY:-10}       # seconds between checks
 HOLD=${WATCHDOG_HOLD:-60}         # seconds to leave a container alone after restarting it
 COMPOSE_DIR=${COMPOSE_DIR:-$HOME/oai/deploy/nrlink}
+STALL_S=${WATCHDOG_STALL:-180}    # seconds without any AGV moving before the live run is restarted
+LIVE_LOG=$HERE/logs/agvc/live.jsonl
 
 log() { echo "$(date +%T) $*"; }
 alive() { [ -f "$PID/$1.pid" ] && kill -0 "$(cat "$PID/$1.pid")" 2>/dev/null; }
@@ -66,8 +70,24 @@ check_core() {
   fi
 }
 
+pos_now=; pos_since=0
+check_stall() {   # the controller logs every AGV's position each 0.2 s; positions unchanged for STALL_S = a stall
+  local p t; t=$(date +%s)
+  [ -f "$LIVE_LOG" ] || return
+  p=$(tail -c 200000 "$LIVE_LOG" 2>/dev/null | grep '"k":"pos"' | tail -1 | grep -o '"a":\[\[[^"]*\]\]')
+  [ -n "$p" ] || return
+  if [ "$p" != "$pos_now" ]; then pos_now=$p; pos_since=$t; return; fi
+  [ $(( t - pos_since )) -lt "$STALL_S" ] && return
+  local keep; keep=live_agent.stall-$(date +%Y%m%d-%H%M).log
+  log "AGVs have not moved for $(( t - pos_since )) s: restarting the live run (agent log kept as logs/$keep)"
+  cp "$HERE/logs/live_agent.log" "$HERE/logs/$keep" 2>/dev/null
+  setsid nohup "$HERE/nrlink.sh" live restart >> "$HERE/logs/live_watchdog.log" 2>&1 < /dev/null &
+  exit 0
+}
+
 check_ue() {
   alive live_agent || return
+  check_stall
   local c s i
   for c in $(docker ps -a --filter status=exited --filter status=dead --format '{{.Names}}' | grep -E '^agvc-slf?[0-9]+[mp]$'); do
     held "$c" && continue
